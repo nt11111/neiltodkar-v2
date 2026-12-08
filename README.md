@@ -1,6 +1,6 @@
 # neiltodkar.com, version 2
 
-The next version of Neil Todkar's portfolio homepage: dark, type-first, built around scroll. It is plain HTML, CSS and JavaScript, so there's no build step, no framework and nothing to compile. Any static host can serve it, GitHub Pages included.
+The next version of Neil Todkar's portfolio homepage. Red paper, black ink, and a page that is built around scrolling. It is plain HTML, CSS and JavaScript, so there's no build step, no framework and nothing to compile. Any static host can serve it, GitHub Pages included.
 
 The current neiltodkar.com stays live and untouched until this version is approved to replace it.
 
@@ -8,15 +8,16 @@ The current neiltodkar.com stays live and untouched until this version is approv
 
 | Section | What it does |
 | --- | --- |
-| Intro | A red panel counts to 100, then wipes away. It plays once per browser session. |
-| Hero | A framed poster: a field of wavy lines that bend away from the cursor (and turn red near it), two ticker strips, and "Creative Developer" sized to fill the width. Letters widen on hover. The words drift apart as you scroll away. |
-| About | A narrow column between two perspective "tunnel" walls that slide as you scroll. The opening statement lights up word by word. |
-| Awards | A bordered tile grid. Tiles wipe in, and each fills red on hover. |
-| Clients | One marquee that drifts on its own, speeds up with scroll velocity and flips direction when you scroll back up. |
-| Work: portal | A red wall with a black arch reading WORK. The section pins and the arch grows until it fills the screen. |
-| Work: scene | A pinned scene of giant W/O/R/K columns moving at different speeds while six project screenshots rise through at different depths. |
-| Work: index | All 13 projects. On desktop, hovering a row shows its screenshot next to the cursor and widens the title. |
-| Contact | "Say hello" in red, with outlined copies that start stacked above each letter and collapse into it as the section arrives. |
+| Intro | A red panel counts to 100, then wipes upward. It plays once per browser session. |
+| Header | A row of framed cells: logo, a small console, the menu, LinkedIn and GitHub, a color switch, a status line and the portrait. |
+| Hero | A framed field of ink lines that fold slowly and push away from the cursor. Below it, "Creative Developer" fills the width between two separator strips of flickering binary bars and hatching. Letters widen on hover. |
+| About | One narrow column standing inside a grid room. The walls are drawn on a canvas and flow toward you as you scroll. The opening paragraphs light up word by word, then come the current roles, the awards grid and the client list. |
+| Awards | A hatched grid of tiles. The big tiles carry one huge word with small counters, the others a single line. They wipe in when the grid arrives and fill black on hover. |
+| Work | A red grid wall with a pill-shaped door that reads WORK. Scrolling pushes you through the door: the wall scales away and opens onto a black stage where rows of W, O, R and K turn on a drum. The 13 projects sweep across on a curved track, right to left. At the end the door closes again behind you. |
+| My way | "Building my way, class of 2028" stacked in growing sizes, standing up from a floor grid as rays turn behind it. |
+| Contact | A grid that bulges like a lens around a small black button. Hovering or focusing it grows a black disc where "Say" and "Hello" swap in sliced letters. |
+
+There is also a color switch in the header that inverts the palette (black paper, red ink) and is remembered between visits.
 
 ## Run it locally
 
@@ -53,17 +54,17 @@ PW_CHANNEL=chrome npm test
 The suite (`tests/site.spec.js`) runs every check at desktop size (1440x900) and on a Pixel 7 profile. It starts its own server on port 8766, or reuses one that's already running. It covers:
 
 - the page loads with the right title and no script errors
-- sections appear in order (about, awards, work, contact)
+- sections appear in order (about, work, contact), with awards inside about
 - no horizontal overflow at 1440, 768 and 375 px, after scrolling the whole page
 - the hero title fits the viewport and spans most of it
-- nav links bring their sections into view
-- 13 work rows, with the 5 public links pointing at https URLs
+- header links bring their sections into view
+- 13 work cards, with the 5 public links pointing at https URLs
 - eight award tiles, revealed when the grid scrolls in
-- the hover preview shows the right image and hides when the cursor leaves (desktop)
-- desktop pins the work scene, and mobile shows a static grid instead
-- reduced motion turns off the intro, the pins and the word-by-word dimming
+- on desktop the wall starts closed, opens once you scroll in and cards come on stage; on mobile the work is a static grid
+- reduced motion turns off the intro, the door scene and the word-by-word dimming
 - a missing image becomes a labeled placeholder
-- the page still works with the animation libraries blocked
+- the page still works with smooth scrolling blocked
+- the color switch flips the palette and survives a reload
 - the skip link is the first tab stop and moves focus into the page (desktop)
 - contact links are real mailto/https links
 
@@ -71,23 +72,19 @@ The suite (`tests/site.spec.js`) runs every check at desktop size (1440x900) and
 
 There is no build. To deploy, push the folder as it is.
 
-To get a preview link on GitHub Pages without touching the live site:
-
-1. Create a new repository (for example `neiltodkar-v2`) and push this folder to it.
-2. In the repository's Settings, open Pages, set the source to the `main` branch and the `/` folder, and save.
-3. The preview appears at `https://<username>.github.io/neiltodkar-v2/`. Leave the custom domain field empty so neiltodkar.com keeps pointing at the current site.
+The preview lives at https://nt11111.github.io/neiltodkar-v2/ (repository `nt11111/neiltodkar-v2`, Pages on the `main` branch, no custom domain). Pushing to `main` updates it.
 
 When v2 is approved, the switch is to move the `neiltodkar.com` custom domain from the old repository's Pages settings to this one.
 
-`node_modules/`, `test-results/` and `playwright-report/` are git-ignored and never need to be deployed.
+`node_modules/`, `test-results/` and `playwright-report/` are git-ignored and never need to be deployed. After changing `styles.css` or `main.js`, bump the `?v=` number on both links in `index.html` so browsers fetch the new files.
 
 ## Files
 
 ```
 index.html          markup and all copy
 styles.css          every style, including the responsive and reduced-motion rules
-main.js             all behavior (one IIFE, no modules)
-vendor/             GSAP, ScrollTrigger and Lenis, copied from node_modules
+main.js             all behavior (one IIFE, no modules, one animation loop)
+vendor/lenis.min.js smooth scrolling, copied from node_modules
 media/              images
 tests/site.spec.js  Playwright tests
 playwright.config.js
@@ -95,15 +92,15 @@ playwright.config.js
 
 ## Dependencies
 
-The page loads three libraries, all vendored into `vendor/` so the site has no runtime CDN dependency for scripts:
+The page loads one library, vendored into `vendor/` so it has no runtime CDN dependency for scripts:
 
 | Library | Used for |
 | --- | --- |
-| GSAP 3 | timelines for the pinned portal and work scene, and the scrubbed hero, tunnel and contact effects |
-| ScrollTrigger (GSAP plugin) | pinning sections and tying animation progress to scroll position |
-| Lenis | smooth scrolling, plus the scroll velocity that drives the marquee |
+| Lenis | smooth scrolling |
 
-To update them, change the versions in `package.json`, then run:
+Every scroll effect reads the real scroll position inside a single `requestAnimationFrame` loop in `main.js`. If Lenis fails to load, the page scrolls natively and every effect still runs.
+
+To update Lenis, change its version in `package.json`, then run:
 
 ```bash
 npm install && npm run vendor
@@ -117,26 +114,22 @@ All images are Neil's own screenshots, renders and portrait. To replace one, kee
 
 | File | Where it appears |
 | --- | --- |
-| `media/memoji.webp` | About portrait (1091x1364) |
+| `media/memoji.webp` | Header portrait and the sticker in "My way" (1091x1364) |
 | `media/favicon.png` | Browser tab icon |
-| `media/work/ark-home.webp` | Work scene card 01 |
-| `media/work/cad-model-tower.webp` | Work scene card 02 |
-| `media/work/flowstate-bill.webp` | Work scene card 03 |
-| `media/work/arxiv.webp` | Work scene card 04, index row 04 preview |
-| `media/work/deca-home.webp` | Work scene card 05, index row 05 preview |
-| `media/work/sat-test.webp` | Work scene card 06 |
-| `media/work/ark-courses.webp` | Index row 01 preview |
-| `media/work/cad-overlay-farmhouse.webp` | Index row 02 preview |
-| `media/work/flowstate-leak.webp` | Index row 03 preview |
-| `media/work/sat-home.webp` | Index row 06 preview |
-| `media/work/nexla.webp` | Index row 08 preview |
-| `media/work/kai.webp` | Index row 09 preview |
-| `media/work/oakberry.webp` | Index row 10 preview |
-| `media/work/oceanday.webp` | Index row 11 preview |
+| `media/work/ark-home.webp` | Work card: ARK |
+| `media/work/cad-model-tower.webp` | Work card: stealth CAD startup |
+| `media/work/flowstate-bill.webp` | Work card: FlowState |
+| `media/work/arxiv.webp` | Work card: The Transparency Trap |
+| `media/work/deca-home.webp` | Work card: AVHS DECA |
+| `media/work/sat-test.webp` | Work card: Protocol Console |
+| `media/work/nexla.webp` | Work card: Nexla |
+| `media/work/kai.webp` | Work card: Kai and the AI |
+| `media/work/oakberry.webp` | Work card: Oakberry |
+| `media/work/oceanday.webp` | Work card: Ocean Day Spa |
 
-Index rows 07 (FluidCloud), 12 (Notch Prompter) and 13 (AP Lang Vocab Trainer) have no screenshot yet. Add a `data-img="media/work/<file>.webp"` attribute to the row in `index.html` to give one a preview.
+FluidCloud, Notch Prompter and AP Lang Vocab Trainer have no screenshot yet, so their cards are set in type. To give one an image, swap its `.card__type` block in `index.html` for an `<img>` like the other cards.
 
-These files are in `media/work/` but not used yet, kept as alternates: `ark-lesson`, `ark-parents`, `cad-model`, `cad-model-adu`, `cad-overlay-tower`, `deca-about`, `deca-faq`, `flowstate-fixed`, `flowstate-setup`, `sat-build`, `sat-progress`.
+The other files in `media/work/` are alternates and aren't used on the page.
 
 If an image fails to load, `main.js` replaces it with a hatched box that names what is missing, so a bad path is easy to spot and never leaves a broken-image icon.
 
@@ -145,29 +138,28 @@ If an image fails to load, `main.js` replaces it with a hatched box that names w
 Loaded from Google Fonts:
 
 - **Archivo** (variable, width 62 to 125) for the display type. The condensed width is the default, and hover effects widen it.
-- **EB Garamond** for body text.
-- **Geist Mono** for small labels and numbers.
+- **Newsreader** at light weights for body text.
+- **Geist Mono** for labels and small counters.
 
-The reference design uses commercial faces (Editorial New, Fraktion Mono). These are free stand-ins chosen to keep the same contrast between tall condensed headings and a fine serif body.
+The reference design uses commercial faces (Bigger Display, Editorial New, Fraktion Mono). These are free stand-ins chosen to keep the same contrast between tall condensed headings, a thin serif and a mono.
 
 ## Accessibility and fallbacks
 
-- A skip link is the first tab stop. Every link has a visible red focus ring.
-- Split letters keep the real word as an `aria-label`, and decorative copies (the echo letters, the WORK columns, the hatched tiles) are hidden from screen readers.
-- With `prefers-reduced-motion`, the page skips the intro, smooth scrolling, pins and scrubbed effects, and lays the work cards out as a plain grid.
-- Below 700px the work scene becomes a static grid, the tunnel is hidden and the hover preview is off. On touch screens the project descriptions are always shown.
-- If GSAP or Lenis fails to load, the page falls back to the same static layout and a CSS-only marquee. If the canvas isn't available, the hero frame simply stays dark.
-- Text colors were checked against the background: body copy sits at 7.6:1, and the dimmer gray is only used for labels and large text.
+- A skip link is the first tab stop, and focus rings are visible in both palettes.
+- Split letters keep the real word as an `aria-label`. The canvases, the drum letters and the decorative stickers are hidden from screen readers.
+- Tabbing to a project card scrolls the work stage so that card sits in the middle.
+- With `prefers-reduced-motion`, the page skips the intro and smooth scrolling, stops the line field, and lays the work out as a plain grid.
+- Below 760px the room is hidden and the work section becomes a static grid.
+- Ink on paper is 4.9:1 in both palettes. Body copy is set large (22 to 32px) and light, matching the reference.
 
 ## Credits and differences from the reference
 
-The interaction design is modeled on [wodniack.dev](https://wodniack.dev/) by Antoine Wodniack, as the brief asked: the framed poster hero with a line field, the perspective tunnel, the tile grid, the arch portal, the pinned letter scene and the echoed sign-off. The code was written from scratch for this site. All text, awards, project names and images are Neil's. None of the reference site's own content, copy or imagery is reused.
+The layout and motion are modeled on [wodniack.dev](https://wodniack.dev/) by Antoine Wodniack, as the brief asked: the framed header and line-field hero, the binary separators, the column in a grid room, the hatched awards grid, the pill door into the black work stage with letters on a drum, the stacked statement and the lens-grid contact button. The code was written from scratch for this site. All text, awards, project names and images are Neil's. None of the reference site's own content, copy or imagery is reused.
 
 What is not replicated, and why:
 
 - **Content.** Wodniack's text, awards, client list and project images belong to that portfolio, so they are replaced with Neil's.
-- **The "My way" section and photo archive.** That section is a personal photo story. Neil has no equivalent material yet, so it was left out rather than filled with stock images.
-- **WebGL.** The reference draws its hero and work scene with WebGL. This version uses a 2D canvas and CSS 3D transforms, which keeps the page light and works everywhere, at the cost of some depth and texture in the work scene.
-- **Typefaces.** Editorial New and Fraktion Mono are paid fonts. Archivo, EB Garamond and Geist Mono stand in for them.
+- **WebGL.** The reference draws parts of the hero and work scene with WebGL. This version uses 2D canvases and CSS 3D transforms, which keeps the page light and works everywhere, at the cost of some texture.
+- **Typefaces.** The reference's fonts are paid. Archivo, Newsreader and Geist Mono stand in for them.
 - **Framework.** The reference is built with Astro. This site needs no framework, so it stays as static files.
-- **Custom scrollbar.** The reference hides the native scrollbar and draws its own. This site keeps the native scrollbar (tinted red where the browser allows) for accessibility.
+- **Custom scrollbar.** The reference hides the native scrollbar and draws its own. This site keeps the native one (tinted where the browser allows) for accessibility.

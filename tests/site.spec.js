@@ -28,7 +28,8 @@ test('loads with the right title and no script errors', async ({ page }) => {
 test('sections appear in order', async ({ page }) => {
   await load(page);
   const ids = await page.$$eval('main > section[id]', (els) => els.map((e) => e.id));
-  expect(ids).toEqual(['about', 'awards', 'work', 'contact']);
+  expect(ids).toEqual(['about', 'work', 'contact']);
+  await expect(page.locator('#awards')).toHaveCount(1);
 });
 
 for (const width of [1440, 768, 375]) {
@@ -59,10 +60,10 @@ test('hero title fits inside the viewport', async ({ page }) => {
   expect(span).toBeGreaterThan(vw * 0.75);
 });
 
-test('nav links jump to their sections', async ({ page }) => {
+test('header links jump to their sections', async ({ page }) => {
   await load(page);
-  for (const id of ['awards', 'work', 'about']) {
-    await page.locator(`.nav__links a[href="#${id}"]`).click();
+  for (const id of ['work', 'contact', 'about']) {
+    await page.locator(`.head__menu a[href="#${id}"]`).click();
     await expect.poll(async () => page.evaluate((s) => {
       const r = document.getElementById(s).getBoundingClientRect();
       return r.top < innerHeight * 0.5 && r.bottom > 0;
@@ -70,44 +71,36 @@ test('nav links jump to their sections', async ({ page }) => {
   }
 });
 
-test('work index lists 13 projects with working link targets', async ({ page }) => {
+test('work stage holds 13 projects with working link targets', async ({ page }) => {
   await load(page);
-  const rows = page.locator('.work__list > .row');
-  await expect(rows).toHaveCount(13);
-  const hrefs = await page.locator('.work__list > .row > a').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
-  // Only projects with a public URL are links; the rest are plain rows.
+  await expect(page.locator('.cards > .card')).toHaveCount(13);
+  const hrefs = await page.locator('.cards > .card > a').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
   expect(hrefs.length).toBe(5);
   for (const h of hrefs) expect(h).toMatch(/^https:\/\//);
 });
 
-test('awards show eight tiles plus filler', async ({ page }) => {
+test('awards show eight tiles that wipe in', async ({ page }) => {
   await load(page);
-  await expect(page.locator('.tiles > .tile:not(.tile--hatch)')).toHaveCount(8);
-  await page.locator('.tiles').scrollIntoViewIfNeeded();
-  await expect(page.locator('.tile').first()).toHaveClass(/\bin\b/);
+  await expect(page.locator('.awards > .award')).toHaveCount(8);
+  await page.locator('.awards').scrollIntoViewIfNeeded();
+  await expect(page.locator('.award').first()).toHaveClass(/\bin\b/);
 });
 
-test('hovering a project row shows its preview image', async ({ page }, testInfo) => {
-  test.skip(!isDesktop(testInfo), 'hover preview is desktop only');
-  await load(page);
-  const row = page.locator('.work__list > .row').nth(2);
-  await row.scrollIntoViewIfNeeded();
-  await row.hover();
-  await expect(page.locator('.peek')).toHaveClass(/\bon\b/);
-  const src = await page.locator('.peek img').getAttribute('src');
-  expect(src).toBe(await row.getAttribute('data-img'));
-  await page.mouse.move(5, 5);
-  await expect(page.locator('.peek')).not.toHaveClass(/\bon\b/);
-});
-
-test('desktop pins the work scene; mobile shows a static grid', async ({ page }, testInfo) => {
+test('desktop runs the door scene; mobile shows a static grid', async ({ page }, testInfo) => {
   await load(page);
   const cls = await page.evaluate(() => document.documentElement.className);
   if (isDesktop(testInfo)) {
     expect(cls).not.toMatch(/static-work/);
-    await expect(page.locator('.pin-spacer')).toHaveCount(2);
+    // the wall starts closed with a pill-shaped hole, and opens once you scroll in
+    const clip = await page.locator('.wall').evaluate((e) => e.style.clipPath);
+    expect(clip).toMatch(/^path\(evenodd/);
+    const top = await page.locator('#work').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    await page.evaluate((y) => window.scrollTo(0, y + innerHeight * 1.6), top);
+    await expect.poll(() => page.locator('.wall').evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');
+    await expect.poll(() => page.locator('.card').evaluateAll((els) => els.filter((c) => c.style.opacity === '1').length)).toBeGreaterThan(0);
   } else {
     expect(cls).toMatch(/static-work/);
+    await page.locator('.card').first().scrollIntoViewIfNeeded();
     await expect(page.locator('.card').first()).toBeVisible();
   }
 });
@@ -121,29 +114,40 @@ test('reduced motion: everything is visible without scrolling effects', async ({
   expect(cls).toMatch(/no-motion/);
   expect(cls).toMatch(/static-work/);
   await expect(page.locator('.intro')).toHaveCount(0);
-  const opacity = await page.locator('.about__statement .w').first().evaluate((e) => getComputedStyle(e).opacity);
+  const opacity = await page.locator('.prose .w').first().evaluate((e) => getComputedStyle(e).opacity);
   expect(Number(opacity)).toBe(1);
   await context.close();
 });
 
 test('a missing image becomes a labeled placeholder', async ({ page }) => {
-  await page.route('**/media/memoji.webp', (route) => route.fulfill({ status: 404, body: '' }));
+  await page.route('**/media/work/ark-home.webp', (route) => route.fulfill({ status: 404, body: '' }));
   await load(page);
-  await page.locator('#about').scrollIntoViewIfNeeded();
-  const ph = page.locator('.about__portrait .img-missing');
-  await expect(ph).toBeVisible();
+  // Focusing the first card brings it on stage, which is what triggers its lazy image.
+  await page.locator('.cards > .card').first().locator('a').focus();
+  const ph = page.locator('.card .img-missing');
+  await expect(ph).toHaveCount(1);
   await expect(ph).toHaveAttribute('role', 'img');
-  await expect(ph).toContainText('Memoji portrait');
+  await expect(ph).toContainText('ARK course platform');
 });
 
-test('works with the animation libraries blocked', async ({ page }) => {
+test('works with smooth scrolling blocked', async ({ page }) => {
   await page.route('**/vendor/*.js', (route) => route.abort());
   const errors = await load(page);
   const cls = await page.evaluate(() => document.documentElement.className);
-  expect(cls).toMatch(/no-gsap/);
-  expect(cls).toMatch(/static-work/);
-  await expect(page.locator('.work__list > .row')).toHaveCount(13);
+  expect(cls).toMatch(/no-smooth/);
+  await expect(page.locator('.cards > .card')).toHaveCount(13);
   expect(errors.filter((e) => !/vendor|ERR_FAILED|fonts\.g/.test(e))).toEqual([]);
+});
+
+test('contrast switch flips the palette and remembers it', async ({ page }) => {
+  await load(page);
+  const btn = page.locator('.head__contrast');
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('nt-contrast'))).toBe('dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
 });
 
 test('keyboard: skip link is first and moves focus into the page', async ({ page }, testInfo) => {
@@ -159,8 +163,8 @@ test('keyboard: skip link is first and moves focus into the page', async ({ page
 
 test('contact links are real', async ({ page }) => {
   await load(page);
-  await expect(page.locator('a.contact__big')).toHaveAttribute('href', /^mailto:/);
-  const links = await page.locator('.contact__links a').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
+  await expect(page.locator('a.cta__button')).toHaveAttribute('href', /^mailto:/);
+  const links = await page.locator('.cta__links a').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
   expect(links.length).toBe(4);
   for (const l of links) expect(l).toMatch(/^(mailto:|https:\/\/)/);
 });

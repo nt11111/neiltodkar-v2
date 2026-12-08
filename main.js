@@ -1,35 +1,48 @@
 // Neil Todkar, v2
-// Smooth scroll (Lenis) + scroll scenes (GSAP ScrollTrigger) on top of a page
-// that already works without them. Every effect degrades to static content.
+// One requestAnimationFrame loop drives every scroll effect from the real
+// scroll position. Lenis (optional) only smooths the scrolling itself, so the
+// page keeps working if it fails to load. Phones and reduced-motion visitors
+// get a static layout with the same content.
 (() => {
   'use strict';
 
   const doc = document.documentElement;
-  const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mqDesktop = window.matchMedia('(min-width: 701px)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const reduce = mqReduce.matches;
-  const gsap = window.gsap;
-  const ST = window.ScrollTrigger;
-  const hasGsap = !!(gsap && ST);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mqSmall = window.matchMedia('(max-width: 760px)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduce = mqReduce.matches;
 
   if (reduce) doc.classList.add('no-motion');
-  if (!hasGsap) doc.classList.add('no-gsap');
-  doc.classList.toggle('static-work', !(hasGsap && !reduce && mqDesktop.matches));
+  let staticMode = false;
+  const setMode = () => {
+    staticMode = mqReduce.matches || mqSmall.matches;
+    doc.classList.toggle('static-work', staticMode);
+  };
+  setMode();
+
+  // Colors come from CSS so the contrast switch recolors the canvases too
+  let ink = '#160000', paper = '#f40c3f';
+  const readColors = () => {
+    const cs = getComputedStyle(doc);
+    ink = cs.getPropertyValue('--fg').trim() || ink;
+    paper = cs.getPropertyValue('--bg').trim() || paper;
+  };
+  readColors();
 
   // ------------------------------------------------------------------
-  // Images: swap any file that fails to load for a labeled placeholder
+  // Missing images become labeled placeholders
   // ------------------------------------------------------------------
   const markMissing = (img) => {
-    if (img.dataset.missing || img.closest('.peek')) return;
+    if (img.dataset.missing) return;
     img.dataset.missing = '1';
     const ph = document.createElement('div');
     ph.className = 'img-missing';
-    ph.setAttribute('role', 'img');
-    ph.setAttribute('aria-label', img.alt || 'Image unavailable');
-    ph.textContent = img.alt ? `Image missing: ${img.alt}` : 'Image missing';
+    if (img.alt) { ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', img.alt); }
+    ph.textContent = img.alt ? `Image missing: ${img.alt}` : '';
     img.replaceWith(ph);
   };
   $$('img').forEach((img) => {
@@ -38,9 +51,9 @@
   });
 
   // ------------------------------------------------------------------
-  // Text splitting
+  // Text building
   // ------------------------------------------------------------------
-  let charIndex = 0;
+  let ci = 0;
   $$('[data-split]').forEach((word) => {
     const text = word.textContent.trim();
     word.setAttribute('aria-label', text);
@@ -49,16 +62,17 @@
       const s = document.createElement('span');
       s.className = 'ch';
       s.setAttribute('aria-hidden', 'true');
-      s.style.setProperty('--i', charIndex++);
+      s.style.setProperty('--i', ci++);
       s.textContent = c;
       word.appendChild(s);
     }
   });
 
-  // About statement: wrap each word so it can light up with scroll
-  const statement = $('[data-words]');
-  if (statement) {
-    const wrapWords = (node) => {
+  // About paragraphs light up word by word
+  const proseWords = [];
+  $$('.prose p').forEach((p) => {
+    const words = [];
+    const walk = (node) => {
       Array.from(node.childNodes).forEach((child) => {
         if (child.nodeType === 3) {
           const frag = document.createDocumentFragment();
@@ -68,411 +82,525 @@
             const w = document.createElement('span');
             w.className = 'w';
             w.textContent = part;
+            words.push(w);
             frag.appendChild(w);
           });
           child.replaceWith(frag);
-        } else if (child.nodeType === 1) {
-          wrapWords(child);
-        }
+        } else if (child.nodeType === 1) walk(child);
       });
     };
-    wrapWords(statement);
-  }
-
-  // Echo letters: each letter gets three outlined ghosts that stack above it
-  $$('[data-echo]').forEach((word) => {
-    const text = word.textContent.trim();
-    word.textContent = '';
-    word.setAttribute('aria-hidden', 'true');
-    for (const c of text) {
-      const el = document.createElement('span');
-      el.className = 'el';
-      el.textContent = c;
-      for (let k = 1; k <= 3; k++) {
-        const g = document.createElement('span');
-        g.className = 'ghost';
-        g.style.setProperty('--k', k);
-        g.textContent = c;
-        el.appendChild(g);
-      }
-      word.appendChild(el);
-    }
+    walk(p);
+    proseWords.push({ p, words });
   });
 
+  // Contact words: each letter is four stacked slices
+  $$('[data-slices]').forEach((word) => {
+    const text = word.textContent.trim();
+    word.textContent = '';
+    [...text].forEach((c, i) => {
+      const ch = document.createElement('span');
+      ch.className = 'cta__ch';
+      ch.style.setProperty('--c', i);
+      for (let k = 0; k < 4; k++) {
+        const sl = document.createElement('span');
+        sl.className = 'sl';
+        sl.style.setProperty('--k', k);
+        sl.textContent = c;
+        ch.appendChild(sl);
+      }
+      word.appendChild(ch);
+    });
+  });
+
+  // Separators: triangles, binary bars and hatched stripes
+  const seps = $$('.sep');
+  const buildSep = (sep) => {
+    sep.textContent = '';
+    const bits = document.createElement('span');
+    bits.className = 'sep__bits';
+    sep.appendChild(bits);
+    const width = sep.clientWidth || 800;
+    let used = 0, n = 0;
+    while (used < width - 60) {
+      if (n % 4 === 1) {
+        const st = document.createElement('span');
+        st.className = 'sep__stripes';
+        bits.appendChild(st);
+        used += 160;
+      } else {
+        const code = document.createElement('span');
+        code.className = 'sep__code';
+        const len = 7 + ((n * 5) % 9);
+        for (let i = 0; i < len; i++) {
+          const b = document.createElement('i');
+          if (i === 7) b.className = 'gap';
+          else if (Math.random() < 0.45) b.className = 'o';
+          code.appendChild(b);
+        }
+        bits.appendChild(code);
+        used += len * 4 + 14;
+      }
+      n++;
+    }
+  };
+  seps.forEach(buildSep);
+  const liveSeps = new Set();
+  if (!reduce && 'IntersectionObserver' in window) {
+    const sio = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? liveSeps.add(e.target) : liveSeps.delete(e.target))));
+    seps.forEach((s) => sio.observe(s));
+    setInterval(() => {
+      liveSeps.forEach((s) => {
+        const bars = s.querySelectorAll('.sep__code i:not(.gap)');
+        for (let k = 0; k < 3 && bars.length; k++) bars[(Math.random() * bars.length) | 0].classList.toggle('o');
+      });
+    }, 110);
+  }
+
   // ------------------------------------------------------------------
-  // Hero title: size so the line (or each word on mobile) fills the width
+  // Hero title fills the frame
   // ------------------------------------------------------------------
   const title = $('.hero__title');
   const fitTitle = () => {
     if (!title) return;
-    const avail = title.clientWidth * (mqDesktop.matches ? 0.96 : 0.9);
+    const wide = !mqSmall.matches;
+    const avail = title.clientWidth * (wide ? 0.95 : 0.88);
     title.style.fontSize = '100px';
     const words = $$('.word', title);
     const star = $('.star', title);
     const gap = parseFloat(getComputedStyle(title).columnGap) || 0;
-    let need;
-    if (mqDesktop.matches) {
-      need = words.reduce((s, w) => s + w.scrollWidth, 0) + (star ? star.offsetWidth : 0) + gap * 2;
-    } else {
-      need = Math.max(...words.map((w) => w.scrollWidth));
-    }
+    const need = wide
+      ? words.reduce((s, w) => s + w.scrollWidth, 0) + (star ? star.offsetWidth : 0) + gap * 2
+      : Math.max(...words.map((w) => w.scrollWidth));
     if (need > 0) title.style.fontSize = `${(100 * avail) / need}px`;
   };
   fitTitle();
 
   // ------------------------------------------------------------------
-  // Smooth scrolling
+  // Smooth scrolling (optional)
   // ------------------------------------------------------------------
   let lenis = null;
-  if (hasGsap) gsap.registerPlugin(ST);
-  if (window.Lenis && hasGsap && !reduce) {
+  if (window.Lenis && !reduce) {
     try {
-      lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
-      lenis.on('scroll', ST.update);
-      gsap.ticker.add((t) => lenis.raf(t * 1000));
-      gsap.ticker.lagSmoothing(0);
+      lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 0.95 });
     } catch (err) {
       console.warn('[site] smooth scroll disabled:', err);
       lenis = null;
     }
   }
+  if (!lenis) doc.classList.add('no-smooth');
 
-  const navOffset = () => { const n = $('.nav'); return n ? n.offsetHeight + 20 : 0; };
+  const scrollToY = (y) => {
+    if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+    else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  };
   $$('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href');
-      const toTop = id === '#top';
-      const target = toTop ? null : $(id);
-      if (!toTop && !target) return;
+      const target = id === '#top' ? null : $(id);
+      if (id !== '#top' && !target) return;
       e.preventDefault();
-      if (lenis) {
-        lenis.scrollTo(toTop ? 0 : target, { offset: toTop ? 0 : -navOffset(), duration: 1.4 });
-      } else if (toTop) {
-        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-      } else {
-        window.scrollTo({ top: target.getBoundingClientRect().top + scrollY - navOffset(), behavior: reduce ? 'auto' : 'smooth' });
-      }
+      let y = 0;
       if (target) {
+        y = target.getBoundingClientRect().top + scrollY;
+        // land just past the closed door so the work stage is visible
+        if (target.id === 'work' && !staticMode) y += innerHeight * 0.95;
         target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
       }
+      scrollToY(y);
       history.replaceState(null, '', id);
     });
   });
 
-  // Scroll percentage in the nav
-  const progressEl = $('.js-progress');
-  const setProgress = () => {
-    if (!progressEl) return;
-    const max = doc.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.round((scrollY / max) * 100) : 0;
-    progressEl.textContent = String(Math.min(100, Math.max(0, p))).padStart(3, '0');
-  };
-  if (lenis) lenis.on('scroll', setProgress);
-  else window.addEventListener('scroll', setProgress, { passive: true });
-  setProgress();
+  // Header links follow the section in view
+  const menuLinks = $$('.head__menu a');
+  if ('IntersectionObserver' in window) {
+    const mio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        const link = menuLinks.find((l) => l.getAttribute('href') === `#${e.target.id}`);
+        if (link) link.classList.toggle('is-active', e.isIntersecting);
+      });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    menuLinks.forEach((l) => { const s = $(l.getAttribute('href')); if (s) mio.observe(s); });
+  }
+
+  // Contrast switch
+  const contrast = $('.head__contrast');
+  if (contrast) {
+    const sync = () => contrast.setAttribute('aria-pressed', String(doc.classList.contains('dark')));
+    sync();
+    contrast.addEventListener('click', () => {
+      doc.classList.toggle('dark');
+      try { localStorage.setItem('nt-contrast', doc.classList.contains('dark') ? 'dark' : 'light'); } catch (_) { /* storage blocked */ }
+      sync();
+      requestAnimationFrame(() => { readColors(); dirty = true; });
+    });
+  }
+
+  // Award tiles wipe in when the grid arrives
+  const awards = $('.awards');
+  const tiles = $$('.award');
+  tiles.forEach((t, i) => t.style.setProperty('--d', `${i * 80}ms`));
+  if (awards && 'IntersectionObserver' in window) {
+    const aio = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { tiles.forEach((t) => t.classList.add('in')); aio.disconnect(); }
+    }, { threshold: 0.08 });
+    aio.observe(awards);
+  } else tiles.forEach((t) => t.classList.add('in'));
 
   // ------------------------------------------------------------------
-  // Intro wipe, then start the hero animation
+  // Canvas helpers
   // ------------------------------------------------------------------
-  const start = () => { fitTitle(); doc.classList.add('is-ready'); if (hasGsap) ST.refresh(); };
+  const makeCanvas = (el) => {
+    const ctx = el && el.getContext ? el.getContext('2d') : null;
+    if (el && !ctx) el.remove();
+    return ctx ? { el, ctx, w: 0, h: 0, dpr: 1 } : null;
+  };
+  const sizeCanvas = (c) => {
+    if (!c) return;
+    c.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.w = c.el.clientWidth; c.h = c.el.clientHeight;
+    c.el.width = Math.round(c.w * c.dpr); c.el.height = Math.round(c.h * c.dpr);
+  };
+  const inView = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > -50 && r.top < innerHeight + 50;
+  };
+
+  // ------------------------------------------------------------------
+  // Hero: a sheet of ink lines folding slowly, pushed aside by the cursor
+  // ------------------------------------------------------------------
+  const wavesBox = $('.hero__waves');
+  const waves = makeCanvas($('.hero__canvas'));
+  const mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 };
+  if (wavesBox && finePointer && !reduce) {
+    wavesBox.addEventListener('pointermove', (e) => {
+      const r = wavesBox.getBoundingClientRect();
+      mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top;
+      if (mouse.x < -1000) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
+    });
+    wavesBox.addEventListener('pointerleave', () => { mouse.tx = -1e4; mouse.ty = -1e4; });
+  }
+  const drawWaves = (t) => {
+    const { ctx, w, h, dpr } = waves;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    mouse.x += (mouse.tx - mouse.x) * 0.12; mouse.y += (mouse.ty - mouse.y) * 0.12;
+    const time = t * 0.00022;
+    const A = Math.min(110, w * 0.06);
+    ctx.strokeStyle = ink; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x0 = -A; x0 < w + A; x0 += 9) {
+      for (let y = -12, first = true; y <= h + 12; y += 12, first = false) {
+        const fold = Math.sin(x0 * 0.0042 + time * 1.4) * Math.cos(y * 0.0036 - time) + 0.45 * Math.sin(y * 0.009 + x0 * 0.0016 + time * 1.8);
+        let x = x0 + A * fold;
+        const dx = x - mouse.x, dy = y - mouse.y;
+        x += Math.sign(dx || 1) * 70 * Math.exp(-(dx * dx + dy * dy) / 26000);
+        if (first) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+  };
+
+  // ------------------------------------------------------------------
+  // About: a grid room around the column; the walls flow as you scroll
+  // ------------------------------------------------------------------
+  const about = $('.about');
+  const col = $('.col');
+  const room = makeCanvas($('.room'));
+  const drawRoom = () => {
+    const { ctx, w, h, dpr } = room;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const ar = about.getBoundingClientRect();
+    const cr = col.getBoundingClientRect();
+    const fade = clamp((h - ar.top) / (h * 0.6)) * clamp(ar.bottom / (h * 0.7));
+    if (fade <= 0) return;
+    const cx = w / 2, cy = h / 2;
+    const L = cr.left, R = cr.right;
+    const half = cx - L;
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = ink; ctx.lineWidth = 1;
+    ctx.beginPath();
+    // depth lines on both walls, coming toward you as you scroll
+    const flow = (scrollY * 0.0011) % 1;
+    const N = 9;
+    for (let j = 0; j < N; j++) {
+      const u = (N - j - flow) / N; // 1 at the column, toward 0 at the viewer
+      if (u <= 0.06) continue;
+      const d = 1 / u;
+      const xl = cx - half * d, xr = cx + half * d;
+      if (xl < -2) continue;
+      const top = cy - cy * d * 1.6, bot = cy + cy * d * 1.6;
+      ctx.moveTo(xl, top); ctx.lineTo(xl, bot);
+      ctx.moveTo(xr, top); ctx.lineTo(xr, bot);
+    }
+    // rows of the wall grid, converging on the vanishing point
+    const gap = 90;
+    const off = (-ar.top * 0.6) % gap;
+    for (let y = -gap * 6 - off; y < h + gap * 6; y += gap) {
+      const k = cx / half;
+      const yEdge = cy + (y - cy) * k;
+      ctx.moveTo(L, y); ctx.lineTo(0, yEdge);
+      ctx.moveTo(R, y); ctx.lineTo(w, yEdge);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+
+  // ------------------------------------------------------------------
+  // Work: the wall with a pill-shaped door, letters on a drum, cards on a ring
+  // ------------------------------------------------------------------
+  const work = $('.work');
+  const stage = $('.stage');
+  const wall = $('.wall');
+  const stageTitle = $('.stage__title');
+  const cards = $$('.card');
+  const letters = makeCanvas($('.stage__letters'));
+  const W = { intro: 0, per: 0, travel: 0, outro: 0, total: 0, maxScale: 10, pillW: 200, pillH: 600 };
+  const rnd = (i, s) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const cardY = cards.map((_, i) => (rnd(i, 1) - 0.5) * 0.5);
+  const cardSize = cards.map((_, i) => 0.78 + rnd(i, 2) * 0.24);
+
+  const layoutWork = () => {
+    if (!work) return;
+    if (staticMode) { work.style.height = ''; if (wall) wall.style.clipPath = ''; return; }
+    const vh = innerHeight, vw = stage.clientWidth || innerWidth;
+    W.intro = vh * 1.2; W.per = vh * 0.6; W.travel = vh * 1.5; W.outro = vh * 1.2;
+    W.total = W.intro + Math.max(0, cards.length - 1) * W.per + W.travel + W.outro * 0.6;
+    work.style.height = `${W.total + vh}px`;
+    // pill-shaped hole in the middle of the wall
+    W.pillH = Math.min(vh * 0.77, 690);
+    W.pillW = Math.max(120, Math.min(W.pillH * 0.3, vw * 0.16));
+    const r = W.pillW / 2, x0 = (vw - W.pillW) / 2, y0 = (vh - W.pillH) / 2;
+    const hole = `M ${x0} ${y0 + r} A ${r} ${r} 0 0 1 ${x0 + W.pillW} ${y0 + r} L ${x0 + W.pillW} ${y0 + W.pillH - r} A ${r} ${r} 0 0 1 ${x0} ${y0 + W.pillH - r} Z`;
+    if (wall) wall.style.clipPath = `path(evenodd, "M -2 -2 L ${vw + 2} -2 L ${vw + 2} ${vh + 2} L -2 ${vh + 2} Z ${hole}")`;
+    W.maxScale = Math.max(vw / W.pillW, vh / W.pillH) * 1.3;
+    if (stageTitle) stageTitle.style.fontSize = `${Math.min(W.pillH / 4.1, W.pillW * 1.05)}px`;
+  };
+
+  // keyboard users: focusing a card scrolls the stage to it
+  cards.forEach((card, i) => {
+    card.addEventListener('focusin', () => {
+      if (staticMode || !work) return;
+      // wait for the browser's own focus scroll to finish, then park the card mid-stage
+      setTimeout(() => {
+        const at = work.getBoundingClientRect().top + scrollY + W.intro * 0.85 + i * W.per + W.travel / 2;
+        if (Math.abs(scrollY - at) > 4) { if (lenis) lenis.scrollTo(at, { immediate: true, force: true }); else window.scrollTo(0, at); }
+      }, 80);
+    });
+  });
+
+  const drawLetters = (s, open) => {
+    const { ctx, w, h, dpr } = letters;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w * dpr, h * dpr);
+    const alpha = clamp((open - 0.04) * 6);
+    if (alpha <= 0) return;
+    const rowH = h / 4;
+    const fs = rowH * 1.1;
+    ctx.font = `800 ${fs}px Archivo, "Arial Narrow", sans-serif`;
+    if ('fontStretch' in ctx) ctx.fontStretch = 'ultra-condensed';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = paper; ctx.globalAlpha = alpha;
+    const e = 1 - Math.pow(1 - clamp((open - 0.05) / 0.75), 3);
+    const R = lerp(W.pillW * 0.5, w * 0.6, e);
+    const cx = w / 2;
+    'WORK'.split('').forEach((L, row) => {
+      const lw = ctx.measureText(L).width;
+      const step = (lw * 1.18) / R;
+      const n = Math.max(3, Math.floor((Math.PI * 2) / step));
+      const st = (Math.PI * 2) / n;
+      const rot = s * 0.00055 * (row % 2 ? -1 : 1) + row * 0.41;
+      const yRow = rowH * (row + 0.5);
+      for (let j = 0; j < n; j++) {
+        let th = j * st + rot;
+        th = Math.atan2(Math.sin(th), Math.cos(th));
+        const c = Math.cos(th);
+        if (c < 0.04) continue;
+        const x = cx + R * Math.sin(th);
+        const y = yRow + Math.sin(th * 2 + row) * rowH * 0.05;
+        ctx.setTransform(c * dpr, 0, 0, dpr, x * dpr, y * dpr);
+        ctx.fillText(L, 0, 0);
+      }
+    });
+    ctx.globalAlpha = 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  };
+
+  const updateWork = () => {
+    const r = work.getBoundingClientRect();
+    if (r.bottom < -10 || r.top > innerHeight + 10) return;
+    const s = clamp(-r.top, 0, W.total);
+    const open = Math.min(clamp(s / W.intro), clamp((W.total - s) / W.outro));
+    const k = Math.pow(open, 3);
+    if (wall) {
+      wall.style.transform = `scale(${1 + (W.maxScale - 1) * k})`;
+      wall.style.visibility = k > 0.995 ? 'hidden' : 'visible';
+    }
+    if (stageTitle) stageTitle.style.opacity = String(clamp(1 - open * 7));
+    if (letters) drawLetters(s, open);
+    const vw = stage.clientWidth, vh = innerHeight;
+    const ring = vw * 0.72;
+    cards.forEach((card, i) => {
+      const center = W.intro * 0.85 + i * W.per + W.travel / 2;
+      const p = (s - center) / (W.travel / 2);
+      if (p < -1.05 || p > 1.05) { card.style.opacity = '0'; card.style.transform = 'translate(-50%, -50%) translate3d(200vw, 0, 0)'; return; }
+      const a = -p * 0.82; // right side first, then sweep left
+      const x = Math.sin(a) * ring;
+      const z = -(1 - Math.cos(a)) * ring * 1.25;
+      const y = cardY[i] * vh;
+      card.style.opacity = '1';
+      card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(a * 30).toFixed(2)}deg) scale(${cardSize[i].toFixed(3)})`;
+    });
+  };
+
+  // ------------------------------------------------------------------
+  // My way: the statement stands up and the rays turn
+  // ------------------------------------------------------------------
+  const way = $('.way');
+  const wayText = $('.way__text');
+  const wayRays = $('.way__rays');
+  const updateWay = () => {
+    const r = way.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    const enter = clamp(1 - r.top / innerHeight);
+    if (wayText) wayText.style.setProperty('--tilt', `${(1 - Math.min(1, enter * 0.6 + p * 0.8)) * 62}deg`);
+    if (wayRays) wayRays.style.setProperty('--rot', `${(enter + p) * 18}deg`);
+  };
+
+  // ------------------------------------------------------------------
+  // Contact: a grid that bulges around the button, the disc and its words
+  // ------------------------------------------------------------------
+  const cta = $('.cta');
+  const ctaBtn = $('.cta__button');
+  const grid = makeCanvas($('.cta__grid'));
+  const lens = { x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0 };
+  let ctaOpen = false;
+  const centerLens = () => { if (grid) { lens.tx = grid.w / 2; lens.ty = grid.h / 2; } };
+  if (cta && finePointer && !reduce) {
+    cta.addEventListener('pointermove', (e) => {
+      const r = cta.getBoundingClientRect();
+      lens.tx = lerp(r.width / 2, e.clientX - r.left, 0.35);
+      lens.ty = lerp(r.height / 2, e.clientY - r.top, 0.35);
+    });
+    cta.addEventListener('pointerleave', centerLens);
+  }
+  const drawGrid = () => {
+    const { ctx, w, h, dpr } = grid;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    lens.x += (lens.tx - lens.x) * 0.1; lens.y += (lens.ty - lens.y) * 0.1;
+    lens.tr = (ctaOpen ? 0.42 : 0.3) * Math.min(w, h) * 1.25;
+    lens.r += (lens.tr - lens.r) * 0.08;
+    const amt = ctaOpen ? 0.55 : 0.32;
+    const warp = (x, y) => {
+      const dx = x - lens.x, dy = y - lens.y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d >= lens.r) return [x, y];
+      const f = 1 + amt * Math.pow(1 - d / lens.r, 2);
+      return [lens.x + dx * f, lens.y + dy * f];
+    };
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.75; ctx.lineWidth = 1;
+    ctx.beginPath();
+    const cw = w / 12, ch = h / 8;
+    for (let gx = 0; gx <= w + 1; gx += cw) {
+      for (let y = 0, first = true; y <= h; y += 14, first = false) { const [px, py] = warp(gx, y); if (first) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    }
+    for (let gy = 0; gy <= h + 1; gy += ch) {
+      for (let x = 0, first = true; x <= w; x += 14, first = false) { const [px, py] = warp(x, gy); if (first) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+  const ctaWords = $$('.cta__word');
+  let wordTimer = 0, wordIdx = 0;
+  const showWord = (i) => ctaWords.forEach((w, j) => w.classList.toggle('on', j === i));
+  const openCta = (on) => {
+    if (on === ctaOpen) return;
+    ctaOpen = on;
+    clearInterval(wordTimer);
+    if (on) {
+      wordIdx = 0; showWord(0);
+      if (!reduce) wordTimer = setInterval(() => { wordIdx = (wordIdx + 1) % ctaWords.length; showWord(wordIdx); }, 1100);
+    } else showWord(-1);
+  };
+  if (ctaBtn) {
+    ctaBtn.addEventListener('pointerenter', () => openCta(true));
+    ctaBtn.addEventListener('pointerleave', () => openCta(false));
+    ctaBtn.addEventListener('focus', () => openCta(true));
+    ctaBtn.addEventListener('blur', () => openCta(false));
+  }
+
+  // ------------------------------------------------------------------
+  // Sizing and the main loop
+  // ------------------------------------------------------------------
+  let dirty = true;
+  const resize = () => {
+    setMode();
+    [waves, room, letters, grid].forEach(sizeCanvas);
+    centerLens(); lens.x = lens.tx; lens.y = lens.ty;
+    layoutWork();
+    fitTitle();
+    dirty = true;
+  };
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+  mqSmall.addEventListener && mqSmall.addEventListener('change', resize);
+  resize();
+
+  const updateProse = () => {
+    const vh = innerHeight;
+    proseWords.forEach(({ p, words }) => {
+      const r = p.getBoundingClientRect();
+      const t = clamp((vh * 0.88 - r.top) / (r.height + vh * 0.35));
+      const n = Math.round(t * words.length);
+      words.forEach((w, i) => w.classList.toggle('on', i < n));
+    });
+  };
+
+  const frame = (t) => {
+    if (lenis) lenis.raf(t);
+    if (waves && inView(wavesBox) && (!reduce || dirty)) drawWaves(reduce ? 0 : t);
+    if (!staticMode) {
+      if (room && about && inView(about)) drawRoom();
+      if (work && letters) updateWork();
+      if (way) updateWay();
+      updateProse();
+    } else if (dirty) {
+      proseWords.forEach(({ words }) => words.forEach((w) => w.classList.add('on')));
+    }
+    if (grid && cta && inView(cta)) drawGrid();
+    dirty = false;
+    requestAnimationFrame(frame);
+  };
+
+  // ------------------------------------------------------------------
+  // Intro, then go
+  // ------------------------------------------------------------------
+  const startPage = () => { resize(); doc.classList.add('is-ready'); };
   const intro = $('.intro');
   const runIntro = () => {
-    if (!intro || reduce || doc.classList.contains('intro-seen')) { if (intro) intro.remove(); start(); return; }
+    if (!intro || reduce || doc.classList.contains('intro-seen')) { if (intro) intro.remove(); startPage(); return; }
     if (lenis) lenis.stop();
     const count = $('.intro__count', intro);
     const t0 = performance.now();
-    const DUR = 1100;
     const step = (now) => {
-      const p = Math.min(1, (now - t0) / DUR);
-      const eased = 1 - Math.pow(1 - p, 3);
-      count.textContent = String(Math.round(eased * 100)).padStart(3, '0');
+      const p = Math.min(1, (now - t0) / 1100);
+      count.textContent = String(Math.round((1 - Math.pow(1 - p, 3)) * 100)).padStart(3, '0');
       if (p < 1) { requestAnimationFrame(step); return; }
       intro.classList.add('is-done');
       try { sessionStorage.setItem('nt-intro-seen', '1'); } catch (_) { /* storage blocked */ }
       if (lenis) lenis.start();
-      setTimeout(start, 250);
-      setTimeout(() => intro.remove(), 1200);
+      setTimeout(startPage, 200);
+      setTimeout(() => intro.remove(), 1100);
     };
     requestAnimationFrame(step);
   };
   const fontsReady = document.fonts && document.fonts.ready
     ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))])
     : Promise.resolve();
-  fontsReady.then(runIntro);
-
-  // ------------------------------------------------------------------
-  // Reveals (plain IntersectionObserver, works without GSAP)
-  // ------------------------------------------------------------------
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
-  $$('.reveal').forEach((el) => io.observe(el));
-  // Tiles start fully clipped, which hides them from the observer, so watch the grid instead
-  const tiles = $$('.tile');
-  tiles.forEach((el, i) => el.style.setProperty('--d', `${i * 70}ms`));
-  const grid = $('.tiles');
-  if (grid) {
-    const tio = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { tiles.forEach((t) => t.classList.add('in')); tio.disconnect(); }
-    }, { threshold: 0.05 });
-    tio.observe(grid);
-  }
-
-  // ------------------------------------------------------------------
-  // Hero field: vertical lines bent by a slow wave, bulging around the cursor
-  // ------------------------------------------------------------------
-  const canvas = $('.hero__field');
-  const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-  if (canvas && !ctx) canvas.remove();
-  let resizeTimer;
-  let resizeField = () => {};
-  if (ctx) {
-    const frame = canvas.parentElement;
-    let w = 0, h = 0, dpr = 1, raf = 0, running = false, scrollAmp = 0;
-    const m = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 };
-    const SPACING = 9, STEP = 10;
-
-    const draw = (t) => {
-      ctx.clearRect(0, 0, w, h);
-      m.x += (m.tx - m.x) * 0.1; m.y += (m.ty - m.y) * 0.1;
-      const time = reduce ? 0 : t * 0.00025;
-      const R = Math.max(140, Math.min(w, h) * 0.38);
-      const amp = 26 + scrollAmp * 90;
-      const hot = [];
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(236, 235, 232, 0.16)';
-      ctx.beginPath();
-      for (let x0 = -40; x0 < w + 40; x0 += SPACING) {
-        const pts = [];
-        let heat = 0;
-        for (let y = -STEP; y <= h + STEP; y += STEP) {
-          // two layered waves make soft folds in the sheet of lines
-          const fold = Math.sin(x0 * 0.006 + time * 1.3) * Math.cos(y * 0.004 - time);
-          let x = x0 + amp * fold + 10 * Math.sin(y * 0.02 + x0 * 0.03 + time * 2);
-          const dx = x - m.x, dy = y - m.y;
-          const k = Math.exp(-(dx * dx + dy * dy) / (2 * R * R * 0.18));
-          x += Math.sign(dx || 1) * k * 46;
-          heat = Math.max(heat, k);
-          pts.push(x, y);
-        }
-        if (heat > 0.18) { hot.push({ pts, heat }); continue; }
-        ctx.moveTo(pts[0], pts[1]);
-        for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-      }
-      ctx.stroke();
-      for (const line of hot) {
-        ctx.strokeStyle = `rgba(244, 12, 63, ${0.25 + line.heat * 0.7})`;
-        ctx.beginPath();
-        ctx.moveTo(line.pts[0], line.pts[1]);
-        for (let i = 2; i < line.pts.length; i += 2) ctx.lineTo(line.pts[i], line.pts[i + 1]);
-        ctx.stroke();
-      }
-    };
-
-    resizeField = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = frame.clientWidth; h = frame.clientHeight;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw(performance.now());
-    };
-
-    const loop = (t) => { draw(t); raf = requestAnimationFrame(loop); };
-    const play = () => { if (!running && !reduce) { running = true; raf = requestAnimationFrame(loop); } };
-    const stop = () => { running = false; cancelAnimationFrame(raf); };
-
-    resizeField();
-    if (!reduce) {
-      frame.addEventListener('pointermove', (e) => {
-        const r = frame.getBoundingClientRect();
-        m.tx = e.clientX - r.left; m.ty = e.clientY - r.top;
-      });
-      frame.addEventListener('pointerleave', () => { m.tx = -1e4; m.ty = -1e4; });
-      new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop())).observe(frame);
-      if (hasGsap) {
-        ST.create({ trigger: '.hero', start: 'top top', end: 'bottom top', onUpdate: (s) => { scrollAmp = s.progress; } });
-      }
-    }
-  }
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { resizeField(); fitTitle(); }, 120);
-  });
-
-  // ------------------------------------------------------------------
-  // Scroll scenes
-  // ------------------------------------------------------------------
-  if (hasGsap) {
-    const mm = gsap.matchMedia();
-
-    // Any screen size, motion allowed
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      // About statement lights up word by word
-      const words = $$('.about__statement .w');
-      if (words.length) {
-        ST.create({
-          trigger: '.about__statement', start: 'top 80%', end: 'bottom 40%',
-          onUpdate: (s) => {
-            const n = Math.round(s.progress * words.length);
-            words.forEach((w, i) => w.classList.toggle('on', i < n));
-          },
-          onLeave: () => words.forEach((w) => w.classList.add('on')),
-        });
-      }
-
-      // Echo letters converge as the contact section arrives
-      const big = $('.contact__big');
-      if (big) {
-        gsap.fromTo(big, { '--spread': 1.1 }, {
-          '--spread': 0, ease: 'none',
-          // created before the pinned scenes above it, so measure after them
-          scrollTrigger: { trigger: '.contact', start: 'top 85%', end: 'center 60%', scrub: true, refreshPriority: -1 },
-        });
-      }
-
-      // Client marquee: drifts on its own, speeds up and flips with scroll velocity
-      const track = $('.marquee__track');
-      let x = 0, dir = -1;
-      const tick = () => {
-        if (!track) return;
-        const v = lenis ? lenis.velocity : 0;
-        if (Math.abs(v) > 0.5) dir = v > 0 ? -1 : 1;
-        x += dir * (0.6 + Math.min(Math.abs(v) * 0.35, 18));
-        const half = track.scrollWidth / 2;
-        if (half > 0) { if (x <= -half) x += half; if (x > 0) x -= half; }
-        track.style.transform = `translate3d(${x}px,0,0)`;
-      };
-      gsap.ticker.add(tick);
-      return () => { gsap.ticker.remove(tick); if (track) track.style.transform = ''; };
-    });
-
-    // Desktop scenes
-    mm.add('(min-width: 701px) and (prefers-reduced-motion: no-preference)', () => {
-      doc.classList.remove('static-work');
-
-      // Hero: the two words drift apart and the title lifts away as you leave
-      const heroST = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-      gsap.to('.hero__title .word:first-of-type', { xPercent: -14, ease: 'none', scrollTrigger: heroST });
-      gsap.to('.hero__title .word:last-of-type', { xPercent: 10, ease: 'none', scrollTrigger: { ...heroST } });
-      gsap.to('.hero__title', { yPercent: -30, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'center top', end: 'bottom top', scrub: true } });
-
-      // Tunnel walls slide toward you while the about column passes
-      const walls = $$('.tunnel__wall');
-      if (walls.length) {
-        gsap.fromTo(walls, { '--shift': '0px' }, { '--shift': '1400px', ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
-      }
-
-      // Portal: the arch grows until it swallows the screen
-      const arch = $('.portal__arch');
-      if (arch) {
-        const cover = () => Math.max(innerWidth / arch.offsetWidth, innerHeight / arch.offsetHeight) * 2.6;
-        gsap.timeline({ scrollTrigger: { trigger: '.portal', start: 'top top', end: '+=140%', pin: true, scrub: 0.6, invalidateOnRefresh: true } })
-          .to(arch, { scale: cover, ease: 'power2.in', duration: 1 }, 0)
-          .to('.portal__arch span', { opacity: 0, scale: 1.6, stagger: 0.05, ease: 'power1.in', duration: 0.45 }, 0.1);
-      }
-
-      // Scene: letter columns slide at different speeds; cards rise through depth
-      const scene = $('.scene');
-      if (scene) {
-        const cards = $$('.card', scene);
-        cards.forEach((c) => c.style.setProperty('--x', c.dataset.x || 10));
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: scene, start: 'top top', end: () => `+=${cards.length * 70}%`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
-        });
-        $$('.col', scene).forEach((col) => {
-          const s = parseFloat(col.dataset.speed) || 0.5;
-          tl.fromTo(col, { yPercent: s > 0 ? -45 : 0, rotateX: 18 }, { yPercent: s > 0 ? 0 : -45, rotateX: -18, ease: 'none', duration: 1 }, 0);
-        });
-        const DUR = 0.5;
-        const spacing = (1 - DUR) / Math.max(1, cards.length - 1);
-        cards.forEach((c, i) => {
-          const depth = parseFloat(c.dataset.depth) || 1;
-          tl.fromTo(c,
-            { y: 0, scale: 0.75 * depth, rotate: i % 2 ? 3 : -3 },
-            { y: () => -(innerHeight + c.offsetHeight * 1.3) * (0.8 + depth * 0.2), scale: 1.05 * depth, rotate: i % 2 ? -2 : 2, ease: 'none', duration: DUR },
-            i * spacing);
-        });
-      }
-
-      // Nav: highlight the section in view
-      $$('.nav__links a').forEach((a) => {
-        const sec = $(a.getAttribute('href'));
-        if (!sec) return;
-        ST.create({ trigger: sec, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => a.classList.toggle('is-active', s.isActive) });
-      });
-
-      return () => doc.classList.add('static-work');
-    });
-  }
-
-  // ------------------------------------------------------------------
-  // Magnetic nav links
-  // ------------------------------------------------------------------
-  if (finePointer && !reduce) {
-    $$('[data-magnet]').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.transform = `translate(${(e.clientX - (r.left + r.width / 2)) * 0.35}px, ${(e.clientY - (r.top + r.height / 2)) * 0.5}px)`;
-      });
-      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-    });
-  }
-
-  // ------------------------------------------------------------------
-  // Work index: preview image trails the cursor on hover
-  // ------------------------------------------------------------------
-  const peek = $('.peek');
-  const list = $('.work__list');
-  if (peek && list && finePointer && !reduce) {
-    const img = $('img', peek);
-    const pos = { x: 0, y: 0, tx: 0, ty: 0 };
-    const last = { x: -1, y: -1 };
-    let active = false, raf = 0, pending = false;
-
-    $$('[data-img]', list).forEach((row) => { const p = new Image(); p.src = row.dataset.img; });
-    img.addEventListener('error', () => peek.classList.remove('on'));
-
-    const tick = () => {
-      pos.x += (pos.tx - pos.x) * 0.16;
-      pos.y += (pos.ty - pos.y) * 0.16;
-      const tilt = Math.max(-8, Math.min(8, (pos.tx - pos.x) * 0.08));
-      peek.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(0, -50%) rotate(${tilt}deg)`;
-      if (active || Math.abs(pos.tx - pos.x) > 0.5) raf = requestAnimationFrame(tick);
-    };
-    const show = (row) => {
-      const src = row && row.dataset.img;
-      if (!src) { peek.classList.remove('on'); return; }
-      if (img.getAttribute('src') !== src) img.src = src;
-      peek.classList.add('on');
-      if (!active) { active = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-    };
-    list.addEventListener('pointermove', (e) => {
-      last.x = e.clientX; last.y = e.clientY;
-      pos.tx = e.clientX + 32; pos.ty = e.clientY;
-      if (!active) { pos.x = pos.tx; pos.y = pos.ty; }
-    });
-    $$('.row', list).forEach((row) => row.addEventListener('pointerenter', () => show(row)));
-    list.addEventListener('pointerleave', () => { peek.classList.remove('on'); active = false; });
-
-    // When the page scrolls under a still cursor, re-check what is beneath it
-    const recheck = () => {
-      if (!active || pending) return;
-      pending = true;
-      requestAnimationFrame(() => {
-        pending = false;
-        const el = document.elementFromPoint(last.x, last.y);
-        const row = el && el.closest('.work__list .row');
-        if (!row) { peek.classList.remove('on'); active = false; return; }
-        show(row);
-      });
-    };
-    if (lenis) lenis.on('scroll', recheck);
-    else window.addEventListener('scroll', recheck, { passive: true });
-  }
-
-  // Let layout-dependent triggers settle once images arrive
-  window.addEventListener('load', () => { fitTitle(); if (hasGsap) ST.refresh(); });
+  fontsReady.then(() => { runIntro(); requestAnimationFrame(frame); });
+  window.addEventListener('load', () => { fitTitle(); seps.forEach(buildSep); layoutWork(); });
 })();
