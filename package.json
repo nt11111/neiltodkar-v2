@@ -1,0 +1,17 @@
+{
+  "name": "neiltodkar-v2",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Neil Todkar's portfolio homepage. Static HTML/CSS/JS, no build step.",
+  "scripts": {
+    "start": "python3 -m http.server 8766",
+    "vendor": "mkdir -p vendor && cp node_modules/gsap/dist/gsap.min.js node_modules/gsap/dist/ScrollTrigger.min.js node_modules/lenis/dist/lenis.min.js vendor/",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.13"
+  }
+}

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neil Todkar, Creative Developer</title>
+  <meta name="description" content="Neil Todkar is a high school junior in Pleasanton, CA who builds AI products, publishes research on how people trust AI, and teaches kids to question it.">
+  <meta name="theme-color" content="#080808">
+  <meta property="og:title" content="Neil Todkar, Creative Developer">
+  <meta property="og:description" content="AI products, research on how people trust AI, and a free AI literacy program for kids.">
+  <link rel="icon" type="image/png" href="media/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14">
+  <script>
+    // Flag JS early so content can start hidden for reveals without a flash.
+    document.documentElement.classList.add('js');
+    try { if (sessionStorage.getItem('nt-intro-seen')) document.documentElement.classList.add('intro-seen'); } catch (_) {}
+  </script>
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="main.js?v=14" defer></script>
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <!-- INTRO: a short red wipe with a counter; skipped on repeat visits and reduced motion -->
+  <div class="intro" aria-hidden="true">
+    <span class="intro__mark">NT</span>
+    <span class="intro__count">000</span>
+  </div>
+
+  <header class="nav">
+    <a class="nav__cell nav__mark" href="#top" aria-label="Neil Todkar, back to top">NT</a>
+    <nav class="nav__cell nav__links" aria-label="Sections">
+      <a href="#about" data-magnet>About</a>
+      <a href="#awards" data-magnet>Awards</a>
+      <a href="#work" data-magnet>Work</a>
+    </nav>
+    <p class="nav__cell nav__status">Building from Pleasanton, CA.<br>Open to internships <a href="#contact">Say hello</a></p>
+    <p class="nav__cell nav__progress" aria-hidden="true"><span class="js-progress">000</span>%</p>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" aria-label="Introduction">
+      <div class="hero__frame">
+        <canvas class="hero__field" aria-hidden="true"></canvas>
+        <p class="hero__lede">Neil Todkar, a high school junior who builds AI products and studies how people come to trust them.</p>
+      </div>
+      <div class="ticker" aria-hidden="true"><div class="ticker__track"><span>AI PRODUCTS / RESEARCH / TEACHING / ARK / STEALTH STARTUP / FLOWSTATE / DECA / TABLA / </span><span>AI PRODUCTS / RESEARCH / TEACHING / ARK / STEALTH STARTUP / FLOWSTATE / DECA / TABLA / </span></div></div>
+      <h1 class="hero__title">
+        <span class="word" data-split>Creative</span>
+        <span class="star" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="square"><path d="M50 4v92M4 50h92M17.5 17.5l65 65M82.5 17.5l-65 65"/></svg></span>
+        <span class="word" data-split>Developer</span>
+      </h1>
+      <div class="ticker ticker--rev" aria-hidden="true"><div class="ticker__track"><span>CLASS OF 2028 / AMADOR VALLEY HIGH SCHOOL / ARXIV 2608.07493 / 200+ STUDENTS TAUGHT / 13 PROJECTS / </span><span>CLASS OF 2028 / AMADOR VALLEY HIGH SCHOOL / ARXIV 2608.07493 / 200+ STUDENTS TAUGHT / 13 PROJECTS / </span></div></div>
+    </section>
+
+    <!-- ABOUT: narrow column inside a perspective tunnel -->
+    <section class="about" id="about">
+      <div class="tunnel" aria-hidden="true">
+        <div class="tunnel__wall tunnel__wall--l"></div>
+        <div class="tunnel__wall tunnel__wall--r"></div>
+      </div>
+
+      <div class="about__col">
+        <h2 class="display display--section about__title reveal">About</h2>
+        <p class="about__statement" data-words>I write the code, test it, and then write down the tradeoffs. Most of what I make sits where <em>AI</em> meets the people who have to live with it.</p>
+
+        <figure class="about__portrait reveal">
+          <img src="media/memoji.webp" alt="Memoji portrait of Neil in a suit and red tie" width="1091" height="1364" loading="lazy">
+        </figure>
+
+        <div class="about__body reveal">
+          <p>I'm a junior at Amador Valley High School in Pleasanton, California. I founded ARK, a free AI literacy program that has reached more than 200 K-12 students, and I'm building a stealth startup that turns 2D floor plans into editable 3D CAD.</p>
+          <p>My research asks why people over-trust AI. My arXiv paper found that some readers take an AI disclaimer as a sign of honesty, so the warning raises their trust. Away from the screen I play tabla, coach my DECA chapter, and compete on the varsity tennis team.</p>
+        </div>
+
+        <dl class="now reveal">
+          <div><dt>Go-to-Market Intern</dt><dd>FluidCloud</dd><dd class="now__when">2026 to now</dd></div>
+          <div><dt>Founder</dt><dd>ARK, AI Readiness Kollective</dd><dd class="now__when">2026 to now</dd></div>
+          <div><dt>Director of Training</dt><dd>Amador Valley DECA</dd><dd class="now__when">2026 to now</dd></div>
+          <div><dt>AI &amp; Ethics Research Intern</dt><dd>Nexla</dd><dd class="now__when">2025</dd></div>
+          <div><dt>Tabla Instructor</dt><dd>Tarang Music Academy</dd><dd class="now__when">2017 to now</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- AWARDS: bordered tile grid; hatched cells fill the gaps -->
+    <section class="awards" id="awards">
+      <div class="awards__head">
+        <h2 class="display display--section reveal">Awards</h2>
+        <p class="awards__count reveal" aria-hidden="true">x08</p>
+      </div>
+      <ul class="tiles">
+        <li class="tile tile--wide"><span class="tile__yr">2026</span><strong class="tile__big">ICDC</strong><h3>DECA ICDC qualifier</h3><p>Business Law &amp; Ethics Team Decision Making. 1st at NorCal CDC, 6th and 8th at the California SCDC.</p></li>
+        <li class="tile tile--hatch" aria-hidden="true"></li>
+        <li class="tile"><span class="tile__yr">2026</span><strong class="tile__big">arXiv</strong><h3>Published, sole author</h3><p><a href="https://arxiv.org/abs/2608.07493">The Transparency Trap</a>, a 52-person study of AI disclaimers.</p></li>
+        <li class="tile"><span class="tile__yr">2026</span><h3>Presenter, Youth &amp; AI Innovation Summit</h3><p>Spoke at UC Berkeley on using multiple LLMs to build products for the greater good.</p></li>
+        <li class="tile tile--wide"><span class="tile__yr">2026</span><strong class="tile__big">B-BAY</strong><h3>Berkeley Haas Business Academy for Youth</h3><p>Selective summer program. Built the team financials and pitched the CAD startup at the HSEN showcase.</p></li>
+        <li class="tile"><span class="tile__yr">2026</span><h3>Visharad in Tabla</h3><p>Certificate of honor in Indian classical percussion after 9 years of training.</p></li>
+        <li class="tile tile--hatch" aria-hidden="true"></li>
+        <li class="tile"><span class="tile__yr">2026</span><h3>Google AI Professional</h3><p>Google AI Professional Certificate and Google AI Essentials.</p></li>
+        <li class="tile tile--wide"><span class="tile__yr">2025</span><strong class="tile__big">6th</strong><h3>National Economics Challenge, California</h3><p>Among the top 10% of state teams invited to compete in person in San Francisco.</p></li>
+        <li class="tile"><span class="tile__yr">2025</span><h3>Top 10, Regional Ethics Bowl</h3><p>UC Santa Cruz. Led the case research and argued the ethics of trail access in public parks.</p></li>
+        <li class="tile tile--hatch" aria-hidden="true"></li>
+      </ul>
+    </section>
+
+    <!-- CLIENTS: the one marquee; speed follows scroll velocity -->
+    <section class="marquee" aria-label="Organizations Neil has worked with">
+      <div class="marquee__track">
+        <ul>
+          <li>FluidCloud</li><li>Nexla</li><li>Berkeley Haas</li><li>Oakberry</li><li>Ocean Day Spa</li><li>Amador Valley DECA</li><li>Research Spark Hub</li><li>Tarang Music Academy</li>
+        </ul>
+        <ul aria-hidden="true">
+          <li>FluidCloud</li><li>Nexla</li><li>Berkeley Haas</li><li>Oakberry</li><li>Ocean Day Spa</li><li>Amador Valley DECA</li><li>Research Spark Hub</li><li>Tarang Music Academy</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- WORK: arch portal, then a pinned scene, then the full index -->
+    <section class="work" id="work">
+      <div class="portal" aria-hidden="true">
+        <div class="portal__arch"><span>W</span><span>O</span><span>R</span><span>K</span></div>
+      </div>
+
+      <div class="scene">
+        <div class="scene__letters" aria-hidden="true">
+          <div class="col" data-speed="-0.6"><span>W</span><span>W</span><span>W</span><span>W</span><span>W</span><span>W</span></div>
+          <div class="col" data-speed="0.5"><span>O</span><span>O</span><span>O</span><span>O</span><span>O</span><span>O</span></div>
+          <div class="col" data-speed="-0.35"><span>R</span><span>R</span><span>R</span><span>R</span><span>R</span><span>R</span></div>
+          <div class="col" data-speed="0.7"><span>K</span><span>K</span><span>K</span><span>K</span><span>K</span><span>K</span></div>
+        </div>
+        <ul class="scene__cards">
+          <li class="card" data-x="8" data-depth="1"><a href="https://aireadiness4kids.org"><img src="media/work/ark-home.webp" alt="ARK home page" width="1120" height="720" loading="lazy"><span class="card__cap"><b>ARK Course Platform</b><i>#01 / 2026</i></span></a></li>
+          <li class="card" data-x="56" data-depth="0.7"><div><img src="media/work/cad-model-tower.webp" alt="3D model of an apartment floor generated from a floor plan" width="1120" height="720" loading="lazy"><span class="card__cap"><b>Stealth Startup</b><i>#02 / 2026</i></span></div></li>
+          <li class="card" data-x="22" data-depth="1.25"><a href="https://flowstate-demo.neiltodkar.workers.dev"><img src="media/work/flowstate-bill.webp" alt="FlowState home, bill forecast and room detail screens" width="1120" height="720" loading="lazy"><span class="card__cap"><b>FlowState</b><i>#03 / 2026</i></span></a></li>
+          <li class="card" data-x="62" data-depth="0.9"><a href="https://arxiv.org/abs/2608.07493"><img src="media/work/arxiv.webp" alt="The Transparency Trap paper on arXiv" width="1120" height="720" loading="lazy"><span class="card__cap"><b>The Transparency Trap</b><i>#04 / 2026</i></span></a></li>
+          <li class="card" data-x="4" data-depth="0.8"><a href="https://avhsdeca.com"><img src="media/work/deca-home.webp" alt="AVHS DECA Hub home page" width="1120" height="720" loading="lazy"><span class="card__cap"><b>AVHS DECA Hub</b><i>#05 / 2026</i></span></a></li>
+          <li class="card" data-x="50" data-depth="1.15"><div><img src="media/work/sat-test.webp" alt="Protocol Console timed practice test setup" width="1120" height="720" loading="lazy"><span class="card__cap"><b>Protocol Console</b><i>#06 / 2026</i></span></div></li>
+        </ul>
+      </div>
+
+      <div class="work__head">
+        <h2 class="display display--section reveal">Index</h2>
+        <p class="work__note reveal">Products, research, clients and things I built for myself.</p>
+      </div>
+
+      <ol class="work__list">
+        <li class="row reveal" data-img="media/work/ark-courses.webp">
+          <a href="https://aireadiness4kids.org">
+            <span class="row__n">01</span>
+            <span class="row__title">ARK Course Platform</span>
+            <span class="row__meta"><span>Founder, sole engineer</span><span>2026</span></span>
+            <span class="row__desc">Free AI literacy courses for K-12: three courses, 17 modules, accounts, progress and certificates.</span>
+          </a>
+        </li>
+        <li class="row reveal" data-img="media/work/cad-overlay-farmhouse.webp">
+          <div>
+            <span class="row__n">02</span>
+            <span class="row__title">Stealth Startup</span>
+            <span class="row__meta"><span>Founder, floor plans to 3D CAD</span><span>2026</span></span>
+            <span class="row__desc">A PDF floor plan goes in; an editable STEP model comes out. 9 of 10 runs on real plans produced a usable model.</span>
+          </div>
+        </li>
+        <li class="row reveal" data-img="media/work/flowstate-leak.webp">
+          <a href="https://flowstate-demo.neiltodkar.workers.dev">
+            <span class="row__n">03</span>
+            <span class="row__title">FlowState</span>
+            <span class="row__meta"><span>Congressional App Challenge</span><span>2026</span></span>
+            <span class="row__desc">A home water app that names the fixture wasting water and walks you through the fix.</span>
+          </a>
+        </li>
+        <li class="row reveal" data-img="media/work/arxiv.webp">
+          <a href="https://arxiv.org/abs/2608.07493">
+            <span class="row__n">04</span>
+            <span class="row__title">The Transparency Trap</span>
+            <span class="row__meta"><span>Research, arXiv cs.HC</span><span>2026</span></span>
+            <span class="row__desc">How AI disclaimers can raise trust instead of lowering it. 52 participants, 378 responses.</span>
+          </a>
+        </li>
+        <li class="row reveal" data-img="media/work/deca-home.webp">
+          <a href="https://avhsdeca.com">
+            <span class="row__n">05</span>
+            <span class="row__title">AVHS DECA Hub</span>
+            <span class="row__meta"><span>Amador Valley DECA</span><span>2026</span></span>
+            <span class="row__desc">The members-only hub for a 140-member chapter, with 22 training videos and an officer-edited calendar.</span>
+          </a>
+        </li>
+        <li class="row reveal" data-img="media/work/sat-home.webp">
+          <div>
+            <span class="row__n">06</span>
+            <span class="row__title">Protocol Console</span>
+            <span class="row__meta"><span>Adaptive SAT trainer</span><span>2026</span></span>
+            <span class="row__desc">3,311 retired College Board questions. A planner model picks what to practice; a writer model fills the gaps.</span>
+          </div>
+        </li>
+        <li class="row reveal">
+          <div>
+            <span class="row__n">07</span>
+            <span class="row__title">FluidCloud</span>
+            <span class="row__meta"><span>Go-to-market strategy</span><span>2026</span></span>
+            <span class="row__desc">Outcome-based pricing and a plan for six AI agents to automate the sales motion of a seed-stage cloud startup.</span>
+          </div>
+        </li>
+        <li class="row reveal" data-img="media/work/nexla.webp">
+          <a href="https://nexla.com/why-privacy-is-foundation-of-trustworthy-ai">
+            <span class="row__n">08</span>
+            <span class="row__title">Nexla</span>
+            <span class="row__meta"><span>Whitepaper, AI and ethics</span><span>2025</span></span>
+            <span class="row__desc">Beyond Compliance: why privacy is the foundation of trustworthy AI, plus fairness analysis of real decision models.</span>
+          </a>
+        </li>
+        <li class="row reveal" data-img="media/work/kai.webp">
+          <div>
+            <span class="row__n">09</span>
+            <span class="row__title">Kai and the AI</span>
+            <span class="row__meta"><span>Children's picture book</span><span>In progress</span></span>
+            <span class="row__desc">What it means when a computer is learning, told through Kai and a small robot named Bit.</span>
+          </div>
+        </li>
+        <li class="row reveal" data-img="media/work/oakberry.webp">
+          <div>
+            <span class="row__n">10</span>
+            <span class="row__title">Oakberry Berkeley</span>
+            <span class="row__meta"><span>Client website</span><span>Berkeley</span></span>
+            <span class="row__desc">A website for the Berkeley location of the açaí bowl chain.</span>
+          </div>
+        </li>
+        <li class="row reveal" data-img="media/work/oceanday.webp">
+          <div>
+            <span class="row__n">11</span>
+            <span class="row__title">Ocean Day Spa</span>
+            <span class="row__meta"><span>Client website</span><span>Pleasanton</span></span>
+            <span class="row__desc">A website for a day spa in Pleasanton.</span>
+          </div>
+        </li>
+        <li class="row reveal">
+          <div>
+            <span class="row__n">12</span>
+            <span class="row__title">Notch Prompter</span>
+            <span class="row__meta"><span>macOS app</span><span>2026</span></span>
+            <span class="row__desc">A small workstation in the MacBook notch: a voice-following teleprompter, file shelf, clipboard history and more.</span>
+          </div>
+        </li>
+        <li class="row reveal">
+          <div>
+            <span class="row__n">13</span>
+            <span class="row__title">AP Lang Vocab Trainer</span>
+            <span class="row__meta"><span>Classroom tool</span><span>2026</span></span>
+            <span class="row__desc">Flashcards and a typed quiz with typo-tolerant grading. My AP Lang class uses it.</span>
+          </div>
+        </li>
+      </ol>
+
+      <figure class="peek" aria-hidden="true"><img alt=""></figure>
+    </section>
+
+    <!-- CONTACT: echo letters spread as the section scrolls in -->
+    <section class="contact" id="contact">
+      <p class="contact__lead reveal">Building something that people need to trust? I'd like to hear about it.</p>
+      <a class="contact__big" href="mailto:neiltodkar@gmail.com" aria-label="Say hello by email">
+        <span class="echo" data-echo>Say</span>
+        <span class="echo" data-echo>Hello</span>
+      </a>
+      <ul class="contact__links reveal">
+        <li><a href="mailto:neiltodkar@gmail.com">neiltodkar@gmail.com</a></li>
+        <li><a href="https://www.linkedin.com/in/neiltodkar">LinkedIn</a></li>
+        <li><a href="https://github.com/nt11111">GitHub</a></li>
+        <li><a href="https://arxiv.org/abs/2608.07493">arXiv</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© 2026 Neil Todkar</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>
