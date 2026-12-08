@@ -71,9 +71,9 @@ test('header links jump to their sections', async ({ page }) => {
   }
 });
 
-test('work stage holds 13 projects with working link targets', async ({ page }) => {
+test('work stage holds 10 projects with working link targets', async ({ page }) => {
   await load(page);
-  await expect(page.locator('.cards > .card')).toHaveCount(13);
+  await expect(page.locator('.cards > .card')).toHaveCount(10);
   const hrefs = await page.locator('.cards > .card > a').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
   expect(hrefs.length).toBe(5);
   for (const h of hrefs) expect(h).toMatch(/^https:\/\//);
@@ -120,14 +120,12 @@ test('reduced motion: everything is visible without scrolling effects', async ({
 });
 
 test('a missing image becomes a labeled placeholder', async ({ page }) => {
-  await page.route('**/media/work/ark-home.webp', (route) => route.fulfill({ status: 404, body: '' }));
+  await page.route('**/media/logos/ark.svg', (route) => route.fulfill({ status: 404, body: '' }));
   await load(page);
-  // Focusing the first card brings it on stage, which is what triggers its lazy image.
-  await page.locator('.cards > .card').first().locator('a').focus();
   const ph = page.locator('.card .img-missing');
   await expect(ph).toHaveCount(1);
   await expect(ph).toHaveAttribute('role', 'img');
-  await expect(ph).toContainText('ARK course platform');
+  await expect(ph).toContainText('ARK logo');
 });
 
 test('works with smooth scrolling blocked', async ({ page }) => {
@@ -135,7 +133,7 @@ test('works with smooth scrolling blocked', async ({ page }) => {
   const errors = await load(page);
   const cls = await page.evaluate(() => document.documentElement.className);
   expect(cls).toMatch(/no-smooth/);
-  await expect(page.locator('.cards > .card')).toHaveCount(13);
+  await expect(page.locator('.cards > .card')).toHaveCount(10);
   expect(errors.filter((e) => !/vendor|ERR_FAILED|fonts\.g/.test(e))).toEqual([]);
 });
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100" role="img" aria-label="Flowstate app icon">
+  <defs>
+    <clipPath id="drop"><path d="M50 12 C50 12 22 44 22 62 A28 28 0 0 0 78 62 C78 44 50 12 50 12 Z"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="100" height="100" rx="24" fill="#0A2540"/>
+  <g clip-path="url(#drop)">
+    <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" opacity="0.08"/>
+    <path d="M0 57 Q12.5 52 25 57 T50 57 T75 57 T100 57 V100 H0 Z" fill="#4FC3F7"/>
+    <path d="M0 64 Q12.5 60 25 64 T50 64 T75 64 T100 64 V100 H0 Z" fill="#2196D9"/>
+  </g>
+  <path d="M50 12 C50 12 22 44 22 62 A28 28 0 0 0 78 62 C78 44 50 12 50 12 Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <line x1="60" y1="38" x2="66" y2="38" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="62" y1="46" x2="66" y2="46" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+  <line x1="60" y1="54" x2="68" y2="54" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

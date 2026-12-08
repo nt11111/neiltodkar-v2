@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Neil Todkar, Creative Developer</title>
   <meta name="description" content="Neil Todkar is a high school junior in Pleasanton, CA who builds AI products, publishes research on how people trust AI, and teaches kids to question it.">
-  <meta name="theme-color" content="#f40c3f">
+  <meta name="theme-color" content="#ea3a4f">
   <meta property="og:title" content="Neil Todkar, Creative Developer">
   <meta property="og:description" content="AI products, research on how people trust AI, and a free AI literacy program for kids.">
   <link rel="icon" type="image/png" href="media/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Newsreader:ital,opsz,wght@0,6..72,200..500;1,6..72,200..400&family=Geist+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=26">
   <script>
     document.documentElement.classList.add('js');
     try {
@@ -21,9 +21,16 @@
     } catch (_) {}
   </script>
   <script src="vendor/lenis.min.js" defer></script>
-  <script src="main.js?v=22" defer></script>
+  <script src="main.js?v=26" defer></script>
 </head>
 <body>
+  <!-- Icons from Lucide (ISC license), stroke 1.75 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  </svg>
   <a class="skip" href="#about">Skip to content</a>
 
   <div class="intro" aria-hidden="true">
@@ -43,8 +50,8 @@
         <a href="#contact">Contact</a>
       </nav>
       <ul class="head__cell head__socials">
-        <li><a href="https://www.linkedin.com/in/neiltodkar" aria-label="LinkedIn">in</a></li>
-        <li><a href="https://github.com/nt11111" aria-label="GitHub">gh</a></li>
+        <li><a href="https://www.linkedin.com/in/neiltodkar" aria-label="LinkedIn"><svg class="ico" aria-hidden="true"><use href="#i-linkedin"/></svg></a></li>
+        <li><a href="https://github.com/nt11111" aria-label="GitHub"><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg></a></li>
       </ul>
       <button class="head__cell head__contrast" type="button" aria-pressed="false"><span class="head__contrast-icon" aria-hidden="true"></span><span class="u-sr">Switch colors</span></button>
       <p class="head__cell head__status">Building from Pleasanton, CA<br>Open to internships <a href="#contact">&rarr; Say hello</a></p>
@@ -107,7 +114,7 @@
           <div class="block">
             <h2 class="label">Clients &amp; partners</h2>
             <ul class="clients">
-              <li>FluidCloud</li><li>Nexla</li><li>Berkeley Haas</li><li>Oakberry</li><li>Ocean Day Spa</li><li>Amador Valley DECA</li><li>Research Spark Hub</li><li>Tarang Music Academy</li>
+              <li>FluidCloud</li><li>Nexla</li><li>Berkeley Haas</li><li>Ocean Day Spa</li><li>Amador Valley DECA</li><li>Research Spark Hub</li><li>Tarang Music Academy</li>
             </ul>
           </div>
         </div>
@@ -121,19 +128,16 @@
           <canvas class="stage__letters" aria-hidden="true"></canvas>
           <h2 class="stage__title" aria-label="Work"><span>W</span><span>O</span><span>R</span><span>K</span></h2>
           <ul class="cards">
-            <li class="card"><a href="https://aireadiness4kids.org"><figure><img src="media/work/ark-home.webp" alt="ARK course platform home page" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>ARK Course Platform</b><i>#01 / Founder, sole engineer / 2026</i></span></a></li>
-            <li class="card"><div><figure><img src="media/work/cad-model-tower.webp" alt="3D model of an apartment floor generated from a floor plan" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>Stealth Startup</b><i>#02 / Floor plans to 3D CAD / 2026</i></span></div></li>
-            <li class="card"><a href="https://flowstate-demo.neiltodkar.workers.dev"><figure><img src="media/work/flowstate-bill.webp" alt="FlowState home, bill forecast and room detail screens" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>FlowState</b><i>#03 / Congressional App Challenge / 2026</i></span></a></li>
-            <li class="card"><a href="https://arxiv.org/abs/2608.07493"><figure><img src="media/work/arxiv.webp" alt="The Transparency Trap paper on arXiv" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>The Transparency Trap</b><i>#04 / Research, arXiv cs.HC / 2026</i></span></a></li>
-            <li class="card"><a href="https://avhsdeca.com"><figure><img src="media/work/deca-home.webp" alt="AVHS DECA Hub home page" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>AVHS DECA Hub</b><i>#05 / Amador Valley DECA / 2026</i></span></a></li>
-            <li class="card"><div><figure><img src="media/work/sat-test.webp" alt="Protocol Console timed practice test setup" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>Protocol Console</b><i>#06 / Adaptive SAT trainer / 2026</i></span></div></li>
-            <li class="card"><div><figure class="card__type"><span>FluidCloud</span><small>Outcome-based pricing and a plan for six AI sales agents</small></figure><span class="card__cap"><b>FluidCloud</b><i>#07 / Go-to-market strategy / 2026</i></span></div></li>
-            <li class="card"><a href="https://nexla.com/why-privacy-is-foundation-of-trustworthy-ai"><figure><img src="media/work/nexla.webp" alt="Nexla whitepaper on privacy and trustworthy AI" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>Nexla</b><i>#08 / Whitepaper, AI and ethics / 2025</i></span></a></li>
-            <li class="card"><div><figure><img src="media/work/kai.webp" alt="Kai and the AI picture book spread" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>Kai and the AI</b><i>#09 / Picture book / In progress</i></span></div></li>
-            <li class="card"><div><figure><img src="media/work/oakberry.webp" alt="Oakberry Berkeley website" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>Oakberry Berkeley</b><i>#10 / Client website</i></span></div></li>
-            <li class="card"><div><figure><img src="media/work/oceanday.webp" alt="Ocean Day Spa website" width="1120" height="720" loading="lazy"></figure><span class="card__cap"><b>Ocean Day Spa</b><i>#11 / Client website</i></span></div></li>
-            <li class="card"><div><figure class="card__type"><span>Notch Prompter</span><small>A voice-following teleprompter that lives in the MacBook notch</small></figure><span class="card__cap"><b>Notch Prompter</b><i>#12 / macOS app / 2026</i></span></div></li>
-            <li class="card"><div><figure class="card__type"><span>AP Lang Vocab</span><small>Flashcards and a typo-tolerant quiz my AP Lang class uses</small></figure><span class="card__cap"><b>AP Lang Vocab Trainer</b><i>#13 / Classroom tool / 2026</i></span></div></li>
+            <li class="card"><a href="https://aireadiness4kids.org"><figure class="card__panel"><span class="card__logo card__logo--tile"><img src="media/logos/ark.svg" alt="ARK logo" width="96" height="96"></span><span class="card__name">ARK</span><small>A free AI literacy program that has reached 200+ K-12 students</small></figure><span class="card__cap"><b>Founder, sole engineer</b><i>2026</i></span></a></li>
+            <li class="card"><div><figure class="card__panel"><span class="card__name">Stealth</span><small>Turning 2D floor plans into editable 3D CAD</small></figure><span class="card__cap"><b>Floor plans to 3D CAD</b><i>2026</i></span></div></li>
+            <li class="card"><a href="https://flowstate-demo.neiltodkar.workers.dev"><figure class="card__panel"><span class="card__logo"><img src="media/logos/flowstate.svg" alt="FlowState logo" width="96" height="96"></span><span class="card__name">FlowState</span><small>Home water tracking that predicts the bill and catches leaks</small></figure><span class="card__cap"><b>Congressional App Challenge</b><i>2026</i></span></a></li>
+            <li class="card"><a href="https://arxiv.org/abs/2608.07493"><figure class="card__panel"><span class="card__name">The Transparency Trap</span><small>Why some readers trust an AI disclaimer as a sign of honesty</small></figure><span class="card__cap"><b>Research, arXiv cs.HC</b><i>2026</i></span></a></li>
+            <li class="card"><a href="https://avhsdeca.com"><figure class="card__panel"><span class="card__name">AVHS DECA</span><small>The chapter hub for Amador Valley DECA</small></figure><span class="card__cap"><b>Director of Training</b><i>2026</i></span></a></li>
+            <li class="card"><div><figure class="card__panel"><span class="card__logo"><img src="media/logos/sat-trainer.svg" alt="SAT Trainer logo" width="96" height="96"></span><span class="card__name">SAT Trainer</span><small>An adaptive digital SAT trainer with an AI tutor and real question bank</small></figure><span class="card__cap"><b>Protocol Console</b><i>2026</i></span></div></li>
+            <li class="card"><div><figure class="card__panel"><span class="card__name">FluidCloud</span><small>Outcome-based pricing and a plan for six AI sales agents</small></figure><span class="card__cap"><b>Go-to-market intern</b><i>2026</i></span></div></li>
+            <li class="card"><a href="https://nexla.com/why-privacy-is-foundation-of-trustworthy-ai"><figure class="card__panel"><span class="card__name">Nexla</span><small>A whitepaper on privacy as the base of trustworthy AI</small></figure><span class="card__cap"><b>AI and ethics intern</b><i>2025</i></span></a></li>
+            <li class="card"><div><figure class="card__panel"><span class="card__logo"><img src="media/logos/notch-prompter.png" alt="Notch Prompter logo" width="96" height="96"></span><span class="card__name">Notch Prompter</span><small>A voice-following teleprompter that lives in the MacBook notch</small></figure><span class="card__cap"><b>macOS app</b><i>2026</i></span></div></li>
+            <li class="card"><div><figure class="card__panel"><span class="card__name">Ocean Day Spa</span><small>Website for a local day spa</small></figure><span class="card__cap"><b>Client website</b><i>Design and build</i></span></div></li>
           </ul>
           <div class="wall" aria-hidden="true"></div>
         </div>
@@ -142,13 +146,13 @@
       <div class="sep sep--wide" aria-hidden="true"></div>
 
       <!-- MY WAY: stacked statement under a sunburst -->
-      <section class="way" aria-label="Building my way, class of 2028">
+      <section class="way" aria-label="Shipping real things between classes">
         <div class="way__sticky">
           <div class="way__rays" aria-hidden="true"></div>
           <div class="way__sticker" aria-hidden="true"><img src="media/memoji.webp" alt="" width="1091" height="1364"></div>
           <span class="way__spark way__spark--a" aria-hidden="true"></span>
           <span class="way__spark way__spark--b" aria-hidden="true"></span>
-          <p class="way__text" aria-hidden="true"><span>Building</span><span>my way</span><span>class of</span><span>2028</span></p>
+          <p class="way__text" aria-hidden="true"><span>Shipping</span><span>real things</span><span>between</span><span>classes</span></p>
           <div class="way__floor" aria-hidden="true"></div>
         </div>
       </section>
@@ -166,10 +170,10 @@
           <span class="u-sr">Say hello by email: neiltodkar@gmail.com</span>
         </a>
         <ul class="cta__links">
-          <li><a href="mailto:neiltodkar@gmail.com">neiltodkar@gmail.com</a></li>
-          <li><a href="https://www.linkedin.com/in/neiltodkar">LinkedIn</a></li>
-          <li><a href="https://github.com/nt11111">GitHub</a></li>
-          <li><a href="https://arxiv.org/abs/2608.07493">arXiv</a></li>
+          <li><a href="mailto:neiltodkar@gmail.com"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><span>neiltodkar@gmail.com</span></a></li>
+          <li><a href="https://www.linkedin.com/in/neiltodkar"><svg class="ico" aria-hidden="true"><use href="#i-linkedin"/></svg><span>LinkedIn</span></a></li>
+          <li><a href="https://github.com/nt11111"><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a></li>
+          <li><a href="https://arxiv.org/abs/2608.07493"><svg class="ico" aria-hidden="true"><use href="#i-paper"/></svg><span>arXiv paper</span></a></li>
         </ul>
       </section>
     </main>

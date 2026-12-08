@@ -9,13 +9,13 @@ The current neiltodkar.com stays live and untouched until this version is approv
 | Section | What it does |
 | --- | --- |
 | Intro | A red panel counts to 100, then wipes upward. It plays once per browser session. |
-| Header | A row of framed cells: logo, a small console, the menu, LinkedIn and GitHub, a color switch, a status line and the portrait. |
+| Header | A row of framed cells: logo, a small console, the menu, LinkedIn and GitHub icons, a color switch, a status line and the portrait. |
 | Hero | A framed field of ink lines that fold slowly and push away from the cursor. Below it, "Creative Developer" fills the width between two separator strips of flickering binary bars and hatching. Letters widen on hover. |
 | About | One narrow column standing inside a grid room. The walls are drawn on a canvas and flow toward you as you scroll. The opening paragraphs light up word by word, then come the current roles, the awards grid and the client list. |
 | Awards | A hatched grid of tiles. The big tiles carry one huge word with small counters, the others a single line. They wipe in when the grid arrives and fill black on hover. |
-| Work | A red grid wall with a pill-shaped door that reads WORK. Scrolling pushes you through the door: the wall scales away and opens onto a black stage where rows of W, O, R and K turn on a drum. The 13 projects sweep across on a curved track, right to left. At the end the door closes again behind you. |
-| My way | "Building my way, class of 2028" stacked in growing sizes, standing up from a floor grid as rays turn behind it. |
-| Contact | A grid that bulges like a lens around a small black button. Hovering or focusing it grows a black disc where "Say" and "Hello" swap in sliced letters. |
+| Work | A red grid wall with a pill-shaped door that reads WORK. Scrolling pushes you through the door: the wall scales away and opens onto a black stage where rows of W, O, R and K turn on a drum. The 10 projects sweep across on a curved track, right to left, each as a black panel with its logo (where there is one), name and a one-line summary. At the end the door closes again behind you. |
+| Statement | "Shipping real things between classes" stacked in growing sizes, standing up from a floor grid as rays turn behind it. |
+| Contact | A grid that bulges like a lens around a round black button. Hovering or focusing it grows a black disc where "Say" and "Hello" swap in sliced letters. Email, LinkedIn, GitHub and the arXiv paper sit below as buttons with icons. |
 
 There is also a color switch in the header that inverts the palette (black paper, red ink) and is remembered between visits.
 
@@ -58,11 +58,11 @@ The suite (`tests/site.spec.js`) runs every check at desktop size (1440x900) and
 - no horizontal overflow at 1440, 768 and 375 px, after scrolling the whole page
 - the hero title fits the viewport and spans most of it
 - header links bring their sections into view
-- 13 work cards, with the 5 public links pointing at https URLs
+- 10 work cards, with the 5 public links pointing at https URLs
 - eight award tiles, revealed when the grid scrolls in
 - on desktop the wall starts closed, opens once you scroll in and cards come on stage; on mobile the work is a static grid
 - reduced motion turns off the intro, the door scene and the word-by-word dimming
-- a missing image becomes a labeled placeholder
+- a missing logo becomes a labeled placeholder
 - the page still works with smooth scrolling blocked
 - the color switch flips the palette and survives a reload
 - the skip link is the first tab stop and moves focus into the page (desktop)
@@ -110,26 +110,22 @@ The only other dev dependency is `@playwright/test`, which is for tests.
 
 ## Assets
 
-All images are Neil's own screenshots, renders and portrait. To replace one, keep the file name and drop a new image into the same folder. Screenshots are cropped to 1120x720 (14:9) WebP, and the page crops anything else to that shape.
+All images are Neil's own. The work cards use logos rather than screenshots. To replace a logo, keep the file name and drop a new one into `media/logos/`.
 
 | File | Where it appears |
 | --- | --- |
-| `media/memoji.webp` | Header portrait and the sticker in "My way" (1091x1364) |
+| `media/memoji.webp` | Header portrait and the sticker over the statement (1091x1364) |
 | `media/favicon.png` | Browser tab icon |
-| `media/work/ark-home.webp` | Work card: ARK |
-| `media/work/cad-model-tower.webp` | Work card: stealth CAD startup |
-| `media/work/flowstate-bill.webp` | Work card: FlowState |
-| `media/work/arxiv.webp` | Work card: The Transparency Trap |
-| `media/work/deca-home.webp` | Work card: AVHS DECA |
-| `media/work/sat-test.webp` | Work card: Protocol Console |
-| `media/work/nexla.webp` | Work card: Nexla |
-| `media/work/kai.webp` | Work card: Kai and the AI |
-| `media/work/oakberry.webp` | Work card: Oakberry |
-| `media/work/oceanday.webp` | Work card: Ocean Day Spa |
+| `media/logos/ark.svg` | ARK card, from the ARK brand folder |
+| `media/logos/flowstate.svg` | FlowState card, the app icon |
+| `media/logos/sat-trainer.svg` | SAT Trainer card, the app's favicon |
+| `media/logos/notch-prompter.png` | Notch Prompter card, converted from the app's `AppIcon.icns` |
 
-FluidCloud, Notch Prompter and AP Lang Vocab Trainer have no screenshot yet, so their cards are set in type. To give one an image, swap its `.card__type` block in `index.html` for an `<img>` like the other cards.
+Stealth, The Transparency Trap, AVHS DECA, FluidCloud, Nexla and Ocean Day Spa are set as wordmarks for now. To give one a logo, add the file to `media/logos/` and copy the `<span class="card__logo">` line from the ARK card in `index.html`. Add `card__logo--tile` when the logo needs a light square behind it.
 
-The other files in `media/work/` are alternates and aren't used on the page.
+The screenshots in `media/work/` are no longer used on the page and are kept only as source material.
+
+The LinkedIn, GitHub, mail and paper icons are from [Lucide](https://lucide.dev) (ISC license), inlined as an SVG sprite at the top of `index.html`.
 
 If an image fails to load, `main.js` replaces it with a hatched box that names what is missing, so a bad path is easy to spot and never leaves a broken-image icon.
 
@@ -150,7 +146,7 @@ The reference design uses commercial faces (Bigger Display, Editorial New, Frakt
 - Tabbing to a project card scrolls the work stage so that card sits in the middle.
 - With `prefers-reduced-motion`, the page skips the intro and smooth scrolling, stops the line field, and lays the work out as a plain grid.
 - Below 760px the room is hidden and the work section becomes a static grid.
-- Ink on paper is 4.9:1 in both palettes. Body copy is set large (22 to 32px) and light, matching the reference.
+- The red is a softened `#ea3a4f`. Ink on it is 5.0:1 in both palettes. Body copy is set large (22 to 32px) at a light weight.
 
 ## Credits and differences from the reference
 

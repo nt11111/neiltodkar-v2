@@ -25,7 +25,7 @@
   setMode();
 
   // Colors come from CSS so the contrast switch recolors the canvases too
-  let ink = '#160000', paper = '#f40c3f';
+  let ink = '#160000', paper = '#ea3a4f';
   const readColors = () => {
     const cs = getComputedStyle(doc);
     ink = cs.getPropertyValue('--fg').trim() || ink;
@@ -360,7 +360,7 @@
   const W = { intro: 0, per: 0, travel: 0, outro: 0, total: 0, maxScale: 10, pillW: 200, pillH: 600 };
   const rnd = (i, s) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
   const cardY = cards.map((_, i) => (rnd(i, 1) - 0.5) * 0.5);
-  const cardSize = cards.map((_, i) => 0.78 + rnd(i, 2) * 0.24);
+  const cardSize = cards.map((_, i) => 0.88 + rnd(i, 2) * 0.18);
 
   const layoutWork = () => {
     if (!work) return;
