@@ -9,8 +9,8 @@
    ------------------------------------------------------------------ */
 
 :root {
-  --bg: #ea3a4f;     /* paper */
-  --fg: #160000;     /* ink, 4.9:1 on paper */
+  --bg: #ff6a6a;     /* paper */
+  --fg: #0a0808;     /* ink, 7.16:1 on paper (WCAG AAA) */
   --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -19,7 +19,7 @@
   --col: 628px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
-html.dark { --bg: #160000; --fg: #ea3a4f; }
+html.dark { --bg: #0a0808; --fg: #ff6a6a; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { overflow-x: clip; -webkit-text-size-adjust: 100%; scrollbar-color: var(--fg) var(--bg); scrollbar-width: thin; }
@@ -150,7 +150,7 @@ html.dark .head__face img { mix-blend-mode: screen; filter: grayscale(1) invert(
 .prose { padding: 28px 24px 40px; }
 .prose p { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.45; font-weight: 300; letter-spacing: -0.02em; }
 .prose p + p { margin-top: 1em; }
-.js .prose p .w { opacity: .18; transition: opacity .3s linear; }
+.js .prose p .w { opacity: .3; transition: opacity .3s linear; }
 .js .prose p .w.on { opacity: 1; }
 
 .roles div { display: grid; grid-template-columns: 1.1fr 1fr auto; gap: 12px; align-items: baseline; padding: 12px 16px; }

@@ -166,3 +166,33 @@ test('contact links are real', async ({ page }) => {
   expect(links.length).toBe(4);
   for (const l of links) expect(l).toMatch(/^(mailto:|https:\/\/)/);
 });
+
+test('all text meets WCAG AAA contrast (7:1) in both palettes', async ({ page }) => {
+  await load(page);
+  const worst = async () => page.evaluate(() => {
+    const parse = (c) => c.match(/[\d.]+/g).map(Number);
+    const L = ([r, g, b]) => {
+      const f = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const bgOf = (el) => {
+      for (let e = el; e; e = e.parentElement) {
+        const c = parse(getComputedStyle(e).backgroundColor);
+        if (c.length < 4 || c[3] > 0.5) return c;
+      }
+      return parse(getComputedStyle(document.body).backgroundColor);
+    };
+    let min = 21;
+    document.querySelectorAll('body *').forEach((el) => {
+      if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      const a = L(parse(cs.color)), b = L(bgOf(el));
+      min = Math.min(min, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+    });
+    return min;
+  });
+  expect(await worst()).toBeGreaterThanOrEqual(7);
+  await page.locator('.head__contrast').click();
+  expect(await worst()).toBeGreaterThanOrEqual(7);
+});

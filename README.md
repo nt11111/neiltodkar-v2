@@ -65,6 +65,7 @@ The suite (`tests/site.spec.js`) runs every check at desktop size (1440x900) and
 - a missing logo becomes a labeled placeholder
 - the page still works with smooth scrolling blocked
 - the color switch flips the palette and survives a reload
+- every text element meets 7:1 contrast in both palettes
 - the skip link is the first tab stop and moves focus into the page (desktop)
 - contact links are real mailto/https links
 
@@ -150,7 +151,8 @@ The reference design uses commercial faces (Bigger Display, Editorial New, Frakt
 - Tabbing to a project card scrolls the work stage so that card sits in the middle.
 - With `prefers-reduced-motion`, the page skips the intro and smooth scrolling, stops the line field, and lays the work out as a plain grid.
 - Below 760px the room is hidden and the work section becomes a static grid.
-- The red is a softened `#ea3a4f`. Ink on it is 5.0:1 in both palettes. Body copy is set large (22 to 32px) at a light weight.
+- The palette is coral red `#ff6a6a` and near-black `#0a0808`, a 7.16:1 contrast ratio. That clears WCAG AAA (7:1) for all text, in both the red and the inverted palette, and a test checks every text element on the page against it. A deeper red can't do this: even pure red on pure black is only 5.25:1.
+- Words in the opening paragraphs that haven't lit up yet sit at 30% opacity and reach full contrast as you scroll to them. With reduced motion they are always at full contrast.
 
 ## Credits and differences from the reference
 

@@ -25,7 +25,7 @@
   setMode();
 
   // Colors come from CSS so the contrast switch recolors the canvases too
-  let ink = '#160000', paper = '#ea3a4f';
+  let ink = '#0a0808', paper = '#ff6a6a';
   const readColors = () => {
     const cs = getComputedStyle(doc);
     ink = cs.getPropertyValue('--fg').trim() || ink;
