@@ -232,7 +232,7 @@
     sync();
     contrast.addEventListener('click', () => {
       doc.classList.toggle('light');
-      try { localStorage.setItem('nt-contrast', doc.classList.contains('light') ? 'light' : 'dark'); } catch (_) { /* storage blocked */ }
+      try { localStorage.setItem('nt-theme', doc.classList.contains('light') ? 'light' : 'dark'); } catch (_) { /* storage blocked */ }
       sync();
       requestAnimationFrame(() => { readColors(); dirty = true; });
     });

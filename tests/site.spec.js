@@ -143,7 +143,7 @@ test('contrast switch flips the palette and remembers it', async ({ page }) => {
   await expect(btn).toHaveAttribute('aria-pressed', 'false');
   await btn.click();
   await expect(btn).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.evaluate(() => localStorage.getItem('nt-contrast'))).toBe('light');
+  expect(await page.evaluate(() => localStorage.getItem('nt-theme'))).toBe('light');
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/\blight\b/);
 });
@@ -196,4 +196,11 @@ test('all text meets WCAG AA contrast (4.5:1) in both palettes', async ({ page }
   await page.locator('.head__contrast').click();
   await page.waitForTimeout(700); // let the palette fade finish
   expect(await worst()).toBeGreaterThanOrEqual(4.5);
+});
+
+test('dark is the default, even with a saved setting from the old red design', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('nt-contrast', 'light'));
+  await load(page);
+  await expect(page.locator('html')).not.toHaveClass(/\blight\b/);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#0c0c0c');
 });
