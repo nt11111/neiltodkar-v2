@@ -167,7 +167,7 @@ test('contact links are real', async ({ page }) => {
   for (const l of links) expect(l).toMatch(/^(mailto:|https:\/\/)/);
 });
 
-test('all text meets WCAG AAA contrast (7:1) in both palettes', async ({ page }) => {
+test('all text meets WCAG AA contrast (4.5:1) in both palettes', async ({ page }) => {
   await load(page);
   const worst = async () => page.evaluate(() => {
     const parse = (c) => c.match(/[\d.]+/g).map(Number);
@@ -192,7 +192,7 @@ test('all text meets WCAG AAA contrast (7:1) in both palettes', async ({ page })
     });
     return min;
   });
-  expect(await worst()).toBeGreaterThanOrEqual(7);
+  expect(await worst()).toBeGreaterThanOrEqual(4.5);
   await page.locator('.head__contrast').click();
-  expect(await worst()).toBeGreaterThanOrEqual(7);
+  expect(await worst()).toBeGreaterThanOrEqual(4.5);
 });

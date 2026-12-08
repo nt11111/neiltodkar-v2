@@ -25,7 +25,7 @@
   setMode();
 
   // Colors come from CSS so the contrast switch recolors the canvases too
-  let ink = '#0a0808', paper = '#ff6a6a';
+  let ink = '#050000', paper = '#ff2a36';
   const readColors = () => {
     const cs = getComputedStyle(doc);
     ink = cs.getPropertyValue('--fg').trim() || ink;
@@ -554,7 +554,7 @@
     const vh = innerHeight;
     proseWords.forEach(({ p, words }) => {
       const r = p.getBoundingClientRect();
-      const t = clamp((vh * 0.88 - r.top) / (r.height + vh * 0.35));
+      const t = clamp((vh * 0.98 - r.top) / (r.height + vh * 0.15));
       const n = Math.round(t * words.length);
       words.forEach((w, i) => w.classList.toggle('on', i < n));
     });
