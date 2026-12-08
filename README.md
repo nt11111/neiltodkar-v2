@@ -120,8 +120,12 @@ All images are Neil's own. The work cards use logos rather than screenshots. To 
 | `media/logos/flowstate.svg` | FlowState card, the app icon |
 | `media/logos/sat-trainer.svg` | SAT Trainer card, the app's favicon |
 | `media/logos/notch-prompter.png` | Notch Prompter card, converted from the app's `AppIcon.icns` |
+| `media/logos/arxiv.svg` | Transparency Trap card, the official arXiv logo from arxiv.org |
+| `media/logos/deca.svg` | AVHS DECA card, the official DECA logo from deca.org |
+| `media/logos/nexla.svg` | Nexla card, the official logo from nexla.com |
+| `media/logos/fluidcloud.png` | FluidCloud card, the official logo from fluidcloud.com |
 
-Stealth, The Transparency Trap, AVHS DECA, FluidCloud, Nexla and Ocean Day Spa are set as wordmarks for now. To give one a logo, add the file to `media/logos/` and copy the `<span class="card__logo">` line from the ARK card in `index.html`. Add `card__logo--tile` when the logo needs a light square behind it.
+Stealth and Ocean Day Spa are set as wordmarks for now. To give one a logo, add the file to `media/logos/` and copy the `<span class="card__logo">` line from the ARK card in `index.html`. Add `card__logo--tile` when the logo needs a light badge behind it, and `card__logo--wide` for a wordmark-shaped logo.
 
 The screenshots in `media/work/` are no longer used on the page and are kept only as source material.
 
