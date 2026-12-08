@@ -25,11 +25,12 @@
   setMode();
 
   // Colors come from CSS so the contrast switch recolors the canvases too
-  let ink = '#050000', paper = '#ff2a36';
+  let ink = '#d7e2ea', paper = '#0c0c0c', accent = '#ff3b3b';
   const readColors = () => {
     const cs = getComputedStyle(doc);
     ink = cs.getPropertyValue('--fg').trim() || ink;
     paper = cs.getPropertyValue('--bg').trim() || paper;
+    accent = cs.getPropertyValue('--accent').trim() || accent;
   };
   readColors();
 
@@ -227,11 +228,11 @@
   // Contrast switch
   const contrast = $('.head__contrast');
   if (contrast) {
-    const sync = () => contrast.setAttribute('aria-pressed', String(doc.classList.contains('dark')));
+    const sync = () => contrast.setAttribute('aria-pressed', String(doc.classList.contains('light')));
     sync();
     contrast.addEventListener('click', () => {
-      doc.classList.toggle('dark');
-      try { localStorage.setItem('nt-contrast', doc.classList.contains('dark') ? 'dark' : 'light'); } catch (_) { /* storage blocked */ }
+      doc.classList.toggle('light');
+      try { localStorage.setItem('nt-contrast', doc.classList.contains('light') ? 'light' : 'dark'); } catch (_) { /* storage blocked */ }
       sync();
       requestAnimationFrame(() => { readColors(); dirty = true; });
     });
@@ -288,7 +289,7 @@
     mouse.x += (mouse.tx - mouse.x) * 0.12; mouse.y += (mouse.ty - mouse.y) * 0.12;
     const time = t * 0.00022;
     const A = Math.min(110, w * 0.06);
-    ctx.strokeStyle = ink; ctx.lineWidth = 1;
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x0 = -A; x0 < w + A; x0 += 9) {
       for (let y = -12, first = true; y <= h + 12; y += 12, first = false) {
@@ -300,6 +301,7 @@
       }
     }
     ctx.stroke();
+    ctx.globalAlpha = 1;
   };
 
   // ------------------------------------------------------------------
@@ -319,7 +321,7 @@
     const cx = w / 2, cy = h / 2;
     const L = cr.left, R = cr.right;
     const half = cx - L;
-    ctx.globalAlpha = fade;
+    ctx.globalAlpha = fade * 0.35;
     ctx.strokeStyle = ink; ctx.lineWidth = 1;
     ctx.beginPath();
     // depth lines on both walls, coming toward you as you scroll
@@ -402,7 +404,7 @@
     ctx.font = `800 ${fs}px Archivo, "Arial Narrow", sans-serif`;
     if ('fontStretch' in ctx) ctx.fontStretch = 'ultra-condensed';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = paper; ctx.globalAlpha = alpha;
+    ctx.fillStyle = accent; ctx.globalAlpha = alpha * 0.4;
     const e = 1 - Math.pow(1 - clamp((open - 0.05) / 0.75), 3);
     const R = lerp(W.pillW * 0.5, w * 0.6, e);
     const cx = w / 2;
@@ -502,7 +504,7 @@
       const f = 1 + amt * Math.pow(1 - d / lens.r, 2);
       return [lens.x + dx * f, lens.y + dy * f];
     };
-    ctx.strokeStyle = ink; ctx.globalAlpha = 0.75; ctx.lineWidth = 1;
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.22; ctx.lineWidth = 1;
     ctx.beginPath();
     const cw = w / 12, ch = h / 8;
     for (let gx = 0; gx <= w + 1; gx += cw) {

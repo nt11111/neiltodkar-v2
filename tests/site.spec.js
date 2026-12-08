@@ -143,9 +143,9 @@ test('contrast switch flips the palette and remembers it', async ({ page }) => {
   await expect(btn).toHaveAttribute('aria-pressed', 'false');
   await btn.click();
   await expect(btn).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.evaluate(() => localStorage.getItem('nt-contrast'))).toBe('dark');
+  expect(await page.evaluate(() => localStorage.getItem('nt-contrast'))).toBe('light');
   await page.reload();
-  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  await expect(page.locator('html')).toHaveClass(/\blight\b/);
 });
 
 test('keyboard: skip link is first and moves focus into the page', async ({ page }, testInfo) => {
@@ -194,5 +194,6 @@ test('all text meets WCAG AA contrast (4.5:1) in both palettes', async ({ page }
   });
   expect(await worst()).toBeGreaterThanOrEqual(4.5);
   await page.locator('.head__contrast').click();
+  await page.waitForTimeout(700); // let the palette fade finish
   expect(await worst()).toBeGreaterThanOrEqual(4.5);
 });

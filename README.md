@@ -1,6 +1,6 @@
 # neiltodkar.com, version 2
 
-The next version of Neil Todkar's portfolio homepage. Red paper, black ink, and a page that is built around scrolling. It is plain HTML, CSS and JavaScript, so there's no build step, no framework and nothing to compile. Any static host can serve it, GitHub Pages included.
+The next version of Neil Todkar's portfolio homepage. A near-black page with silver text and a red accent, taken from the colors of the current neiltodkar.com, and built around scrolling. It is plain HTML, CSS and JavaScript, so there's no build step, no framework and nothing to compile. Any static host can serve it, GitHub Pages included.
 
 The current neiltodkar.com stays live and untouched until this version is approved to replace it.
 
@@ -8,16 +8,16 @@ The current neiltodkar.com stays live and untouched until this version is approv
 
 | Section | What it does |
 | --- | --- |
-| Intro | A red panel counts to 100, then wipes upward. It plays once per browser session. |
+| Intro | A dark panel counts to 100, then wipes upward. It plays once per browser session. |
 | Header | A row of framed cells: logo, a small console, the menu, LinkedIn and GitHub icons, a color switch, a status line and the portrait. |
-| Hero | A framed field of ink lines that fold slowly and push away from the cursor. Below it, "Creative Developer" fills the width between two separator strips of flickering binary bars and hatching. Letters widen on hover. |
+| Hero | A framed field of thin silver lines that fold slowly and push away from the cursor. Below it, "Creative Developer" fills the width between two separator strips of flickering binary bars and hatching. Letters widen on hover. |
 | About | One narrow column standing inside a grid room. The walls are drawn on a canvas and flow toward you as you scroll. The opening paragraphs light up word by word, then come the current roles, the awards grid and the client list. |
 | Awards | A hatched grid of tiles. The big tiles carry one huge word with small counters, the others a single line. They wipe in when the grid arrives and fill black on hover. |
-| Work | A red grid wall with a pill-shaped door that reads WORK. Scrolling pushes you through the door: the wall scales away and opens onto a black stage where rows of W, O, R and K turn on a drum. The 10 projects sweep across on a curved track, right to left, each as a black panel with its logo (where there is one), name and a one-line summary. At the end the door closes again behind you. |
+| Work | A dark grid wall with a pill-shaped door that reads WORK. Scrolling pushes you through the door: the wall scales away and opens onto a black stage where rows of dim red W, O, R and K turn on a drum. The 10 projects sweep across on a curved track, right to left, each as a dark gray panel with its logo (where there is one), name and a one-line summary. At the end the door closes again behind you. |
 | Statement | "Shipping real things between classes" stacked in growing sizes, standing up from a floor grid as rays turn behind it. |
-| Contact | A grid that bulges like a lens around a round black button. Hovering or focusing it grows a black disc where "Say" and "Hello" swap in sliced letters. Email, LinkedIn, GitHub and the arXiv paper sit below as buttons with icons. |
+| Contact | A grid that bulges like a lens around a round red button. Hovering or focusing it grows a red disc where "Say" and "Hello" swap in sliced letters. Email, LinkedIn, GitHub and the arXiv paper sit below as buttons with icons. |
 
-There is also a color switch in the header that inverts the palette (black paper, red ink) and is remembered between visits.
+There is also a color switch in the header that switches to a light palette (off-white page, black text, a deeper red) and is remembered between visits. The work stage stays dark in both.
 
 ## Run it locally
 
@@ -151,7 +151,7 @@ The reference design uses commercial faces (Bigger Display, Editorial New, Frakt
 - Tabbing to a project card scrolls the work stage so that card sits in the middle.
 - With `prefers-reduced-motion`, the page skips the intro and smooth scrolling, stops the line field, and lays the work out as a plain grid.
 - Below 760px the room is hidden and the work section becomes a static grid.
-- The palette is a classic red `#ff2a36` with near-black `#050000`, a 5.6:1 contrast ratio. That passes WCAG AA (4.5:1) for all text and AAA for large text, in both the red and the inverted palette, and a test checks every text element on the page. Pure red on pure black tops out at 5.25:1, so this red is about as readable as a true red gets.
+- The palette matches the current neiltodkar.com: page `#0c0c0c`, text `#d7e2ea` (14.9:1), secondary text `#9a9aa3` (7:1) and red `#ff3b3b` for accents, with dark text on red buttons (5.5:1). Red is kept for small accents and big headings, never for body copy. The light palette swaps in `#f4f4f5`, `#0c0c0c` and a deeper red `#d61f2b`. A test checks every text element on the page against WCAG AA (4.5:1) in both palettes.
 - Readability comes mostly from the type: body copy is 24 to 32px at a medium weight (450), and the smallest labels are 11 to 12px at weight 500 or bold.
 - Words in the opening paragraphs that haven't lit up yet sit at 42% opacity and reach full contrast as they scroll into view. With reduced motion they are always at full contrast.
 
